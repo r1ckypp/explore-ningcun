@@ -155,6 +155,7 @@ function dragonArt(part,i){
         line(c,'M'+(x+2)+' '+(69-Math.sin(k*.9)*5)+' l4 7','#a46f3f',1);
       }
       line(c,'M11 48 Q4 61 12 74 M113 44 Q123 53 117 68',cream,2);
+      if(part==='blank')return;
       // Paired open cuts leave a continuous scarlet belly for the distant letterform.
       c.save();c.globalCompositeOperation='destination-out';
       for(let k=0;k<5;k++){
@@ -166,6 +167,7 @@ function dragonArt(part,i){
     }
   },13+i);
 }
+export function uncutDragonPaper(){return dragonArt('blank',4).map.image}
 export function dragon(){
   const group=new T.Group(), parts=[];
   for(let i=0;i<9;i++){

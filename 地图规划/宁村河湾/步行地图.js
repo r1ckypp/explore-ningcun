@@ -303,6 +303,7 @@ async function start(){
  };
  const templeWalk=document.createElement('button');templeWalk.id='visit-temple-front';templeWalk.textContent='走到汤和庙前';tour.after(templeWalk);
  templeWalk.onclick=()=>{overview=false;goals=walkingPath([x,z],[templeX,gateZ+26]);refresh()};
+ $('visit-bamboo').onclick=()=>{overview=false;goals=walkingPath([x,z],game.bamboo.entry);refresh()};
  const bankButton=document.createElement('button');bankButton.id='visit-bank';bankButton.textContent='逛南河岸';tour.after(bankButton);
  bankButton.onclick=()=>{
   overview=false;goals=walkingPath([x,z],[340,bankWalk(340)]);
@@ -346,6 +347,11 @@ async function start(){
  let foldShadowDirty=false,lastFoldShadow=-Infinity;
  function frame(now){
   const dt=Math.max(0,Math.min(.075,(now-last)/1000));last=now;
+  const activity=game.handcraft.active?game.handcraft:game.bamboo.active?game.bamboo:game.workshop;
+  if(activity.active){
+   activity.frame(renderer,dt);
+   requestAnimationFrame(frame);return;
+  }
   let dx=0,dz=0;
   if(goals.length){const [gx,gz]=goals[0],d=Math.hypot(gx-x,gz-z);if(d<.05){if(goals[0]!==shopVisit||(shopPause+=dt)>=1.2)goals.shift()}else{dx=(gx-x)/d;dz=(gz-z)/d}}
   else{const forward=joyY+Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown'));

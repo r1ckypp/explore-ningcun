@@ -6,15 +6,19 @@ import {fairSound} from '../../../dist/soundscape.js';
 import {keepsakeBag} from '../../../dist/keepsakes.js';
 import {storyMemory,villageDialogue} from '../../../dist/dialogue.js';
 import {villagers} from '../../../dist/village-stories.js';
-import {clothStall,puppetTheatre} from '../../../dist/fair-crafts.js';
-import {prop,dragon} from '../../../dist/life.js';
+import {puppetTheatre} from '../../../dist/fair-crafts.js';
+import {dragon} from '../../../dist/life.js';
 import {courtCenter,performanceCourt} from '../庙前石坪.js';
+
+import {bambooGame} from './竹丝福灯.js';
+import {streetHandcrafts} from './街头手艺.js';
+import {clothGame} from './揭布见花.js';
 
 const $=id=>document.getElementById(id);
 export async function villagePlay({scene,sky,sun,fill,life,avatar,reduced,height,stop,onLight,goTo,blocks}){
  const files=JSON.parse($('assets').textContent),asset=path=>files[path]??path;
  const sound=fairSound($('sound-control'),asset),memory=storyMemory();
- let pending=null,view=null,time=0,lens=.3;
+ let pending=null,view=null,lens=.3;
  function halt(){stop();pending=null;$('craft-menu').open=false}
  const bag=keepsakeBag(memory,()=>{halt();sound.duck(true)},()=>sound.duck(false),asset);
  const dialogue=villageDialogue($('conversation'),memory,()=>{sound.duck(false);document.body.classList.remove('talking')},bag.give);
@@ -58,36 +62,41 @@ export async function villagePlay({scene,sky,sun,fill,life,avatar,reduced,height
  stage.position.set(cx-scale*fair.origin.x,height(cx,cz)+.25,cz-scale*fair.origin.z);
  const join=$('join');
  document.querySelector('[data-game="0"]').onclick=()=>{$('fair-menu').close();fair.open()};
- const cloth=clothStall(),theatre=puppetTheatre(),cut=dragon();
+ const theatre=puppetTheatre(),cut=dragon();
  const exhibits={
-  lantern:[prop('lantern',0),440,433,5,1.80,3.0,19,'竹丝福灯','看福字两侧交错的竹篾，以及灯肩收束的竹箍。'],
-  cut:[cut,494,451,3.2,1.12,4.0,18,'龙身上的刻纹','龙灯的纸鳞取意乐清龙船花，透空处能看到街色。'],
-  cloth:[cloth.group,490,427,4,.72,6.4,22,'蓝夹缬布摊','两人展开靛蓝被面，留白处透出戏曲人物。'],
-  theatre:[theatre.group,438,426,4,1.02,6.9,19,'街角布袋戏','一偶探头，一偶回身，取意平阳单档布袋戏。']
+  cut:[cut,494,451,3.2],theatre:[theatre.group,438,426,4]
  };
- // A single section of the procession serves as the cut-paper exhibit.
-
- const views={};let nextLayer=2;
- for(const [key,[mesh,x,z,k,y,d,pitch,title,note]] of Object.entries(exhibits)){
+ const layers={cut:2,theatre:3};
+ for(const [key,[mesh,x,z,k]] of Object.entries(exhibits)){
   mesh.position.set(x,height(x,z),z);mesh.scale.setScalar(k);scene.add(mesh);
-  const at=mesh.position.clone();at.y+=y*k;
-  if(key==='lantern')at.x+=.42*k;
-  if(key==='cut'){
-   const part=cut.userData.procession[4];cut.children.forEach(c=>c.visible=false);part.pivot.visible=true;part.dancer.visible=true;
-   at.x+=part.pivot.position.x*k;at.z+=part.pivot.position.z*k;
-  }
-  const layer=nextLayer++;mesh.traverse(part=>part.layers.enable(layer));
-  views[key]={at,distance:d*k,pitch,title,note,craft:true,layer};
-  blocks.push([x,z,key==='lantern'?1:4,key==='theatre'?2:1]);
+  mesh.traverse(part=>part.layers.enable(layers[key]));
+  blocks.push([x,z,4,key==='theatre'?2:1]);
  }
- for(const b of document.querySelectorAll('[data-craft]'))b.onclick=()=>{
-  $('fair-menu').close();halt();view=views[b.dataset.craft];avatar.visible=false;
-  sound.setMode(b.dataset.craft==='lantern'?'street':b.dataset.craft);
-  $('craft-caption').querySelector('strong').textContent=view.title;$('craft-caption').querySelector('p').textContent=view.note;
-  $('craft-caption').hidden=false;document.body.classList.add('inspecting');$('leave-craft').focus();
- };
- $('leave-craft').onclick=()=>{view=null;avatar.visible=true;$('craft-caption').hidden=true;document.body.classList.remove('inspecting');sound.explore(0)};
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view?.craft)$('leave-craft').click()});
+ for(const [i,part] of cut.userData.procession.entries())part.pivot.visible=part.dancer.visible=i===4;
+ const workshop=clothGame($('cloth-game'),reduced,scene,height,blocks,()=>{
+  avatar.visible=true;life.streetPeople.visible=true;cut.visible=theatre.group.visible=true;sound.explore(0);$('open-fair').focus();
+ });
+ const bambooEntry=$('enter-bamboo');
+ const bamboo=bambooGame($('bamboo-game'),scene,height,blocks,()=>{
+  view=null;avatar.visible=true;life.streetPeople.visible=true;sound.explore(0);$('open-fair').focus();
+ },reduced);
+ function enterBamboo(){halt();avatar.visible=false;life.streetPeople.visible=false;sound.setMode('street');bamboo.open()}
+ bambooEntry.onclick=enterBamboo;
+ document.querySelector('[data-game="bamboo"]').onclick=()=>{$('fair-menu').close();enterBamboo()};
+ const yardEntry=$('enter-dye-yard');
+ function enterDyeYard(){halt();avatar.visible=false;life.streetPeople.visible=false;cut.visible=theatre.group.visible=false;sound.setMode('cloth');workshop.open()}
+ yardEntry.onclick=enterDyeYard;
+ document.querySelector('[data-game="dye"]').onclick=()=>{$('fair-menu').close();enterDyeYard()};
+ const handcraft=streetHandcrafts($('handcraft-game'),scene,layers,cut,theatre,()=>{
+  avatar.visible=true;life.streetPeople.visible=true;sound.explore(0);$('open-fair').focus();
+ });
+ function enterHandcraft(key){
+  if($('fair-menu').open)$('fair-menu').close();
+  halt();avatar.visible=false;life.streetPeople.visible=false;sound.setMode(key);handcraft.open(key);
+ }
+ const handEntry=$('enter-handcraft');
+ for(const key of Object.keys(exhibits))document.querySelector('[data-game="'+key+'"]').onclick=()=>enterHandcraft(key);
+ handEntry.onclick=()=>enterHandcraft(handEntry.dataset.game);
  const loader=new T.TextureLoader(),spots=[[451,436],[449,460],[495,443]];
  const residents=await Promise.all(villagers.map(async(character,i)=>{
   const [x,z]=spots[i],h=character.height*6;
@@ -104,11 +113,16 @@ export async function villagePlay({scene,sky,sun,fill,life,avatar,reduced,height
  function talk(r){halt();sound.duck(true);document.body.classList.add('talking');dialogue.open(r.character)}
  const projected=new T.Vector3();
  function update(dt,now,camera,x,z,overview,walk,fairVisible){
-  clock.update(dt);time+=dt;fair.update(now);
-  if(view?.craft){cloth.update(reduced?4:time);theatre.update(reduced?2.2:time)}
+  clock.update(dt);fair.update(now);
+
   if(!view){sound.explore(x>580?12:0);sound.walk((x-466)/8,(z-445)/8,walk/8)}
   if(pending&&Math.hypot(x-pending.x,z-pending.z)<9)talk(pending);
   const busy=!!view||!!document.querySelector('dialog[open]');
+  const nearby=handcraft.nearby(x,z);
+  handEntry.hidden=busy||overview||!fairVisible||!nearby;
+  if(!handEntry.hidden){handEntry.dataset.game=nearby;handEntry.textContent='玩'+handcraft.titles[nearby]}
+  bambooEntry.hidden=busy||overview||!fairVisible||!bamboo.inReach(x,z);
+  yardEntry.hidden=busy||overview||!fairVisible||!workshop.inReach(x,z);
   join.hidden=busy||overview||!fairVisible||x<performanceCourt.left||x>performanceCourt.right||z<performanceCourt.north||z>performanceCourt.south;
   for(const r of residents){
    const {tag}=r;projected.copy(r.npc.position);projected.y+=r.h*1.06;projected.project(camera);
@@ -117,5 +131,5 @@ export async function villagePlay({scene,sky,sun,fill,life,avatar,reduced,height
     tag.style.left=(50+50*projected.x)+'%';tag.style.top=(50-50*projected.y)+'%'}
   }
  }
- return {get minutes(){return clock.minutes},get view(){return view},get lens(){return lens},get locked(){return !!view||clock.open||!!document.querySelector('dialog[open]')},cancelApproach(){pending=null},update};
+ return {workshop,bamboo,handcraft,get minutes(){return clock.minutes},get view(){return view},get lens(){return lens},get locked(){return !!view||clock.open||!!document.querySelector('dialog[open]')},cancelApproach(){pending=null},update};
 }

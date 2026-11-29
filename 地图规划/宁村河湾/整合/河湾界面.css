@@ -23,3 +23,87 @@ nav{z-index:3}#craft-menu>div{width:150px}#villager-labels{z-index:1}#craft-capt
 #about .reference-links{display:flex;gap:16px}
 #about a{color:#813f2c}
 @media(max-width:650px){.village-tools{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom))}nav{justify-content:flex-end}#craft-menu>div{max-height:65dvh;overflow:auto}.performing .village-tools,.inspecting .village-tools{bottom:auto;top:62px}}
+
+
+#cloth-game[open]{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#453826;overflow:hidden}
+#cloth-game::backdrop{background:transparent}
+.cloth-heading{position:absolute;z-index:2;inset:0 0 auto;pointer-events:none;color:#fff7dc}
+.cloth-footer{background:#f7ead0f2;border:1px solid #a68e68;border-radius:5px;box-shadow:0 3px 12px #503b302b}
+#cloth-leave{position:absolute;right:18px;top:20px;pointer-events:auto}.work-floor{position:absolute;inset:0;touch-action:none;outline:0}
+.work-stations button,.work-grip{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:5px 10px;font-size:13px;border-radius:3px}
+.work-stations button[aria-current=step]{background:#24506a;color:#fff3d8;outline:2px solid #e9c684}
+.work-grip{background:#f8edce;color:#173f51;border:2px solid #41657a;touch-action:none;cursor:grab}.work-grip:active{cursor:grabbing}
+.cloth-footer{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;text-align:center;padding:8px 14px}
+.cloth-footer p{margin:0;line-height:1.45}.cloth-actions{display:flex;justify-content:center;gap:8px}.cloth-actions button{margin-top:5px}
+body.dyeing> :not(#world):not(#cloth-game){visibility:hidden}
+body.dyeing::before{display:none}
+
+#enter-dye-yard{position:absolute;bottom:max(68px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2;background:#305467;color:#fff0d4}
+
+#cloth-game .cloth-footer{bottom:max(6dvh,env(safe-area-inset-bottom));background:#fff2d8;color:#302013;border:2px solid #846844;padding:10px 18px;box-shadow:0 4px 18px #37230b66;font-size:clamp(15px,2vw,19px);font-weight:600}
+#cloth-leave{background:#703b2c;border-color:#f6d6a1}
+@media(prefers-reduced-motion:no-preference){
+ .work-stations button[aria-current=step],.work-grip{animation:dye-cue 1.45s ease-out infinite}
+ @keyframes dye-cue{0%{box-shadow:0 0 0 0 #ffdb7de0}85%,100%{box-shadow:0 0 0 9px #ffdb7d00}}
+}
+@media(max-height:480px){#cloth-game .cloth-footer{bottom:3dvh;padding:5px 12px;font-size:14px}}
+.work-grip::after{position:absolute;left:100%;top:50%;padding-left:5px;content:'➜';font: bold 26px/1 sans-serif;color:#ffe391;text-shadow:0 1px 3px #392918;pointer-events:none;--cue-angle:0deg;transform:translateY(-50%) rotate(var(--cue-angle))}
+.work-grip[data-direction=down]::after{--cue-angle:90deg}
+.work-grip[data-direction=up]::after{--cue-angle:-90deg}
+@media(prefers-reduced-motion:no-preference){.work-grip::after{animation:dye-direction .85s ease-in-out infinite alternate}@keyframes dye-direction{to{transform:translateY(-50%) rotate(var(--cue-angle)) translateX(7px)}}}
+
+#cloth-game .cloth-lesson{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(780px,94vw);max-height:calc(100dvh - 110px);overflow:auto;padding:clamp(14px,2.5vw,26px);background:#fff2d8;color:#38291c;border:2px solid #92744e;border-radius:6px;box-shadow:0 8px 36px #281c1366,0 0 0 100vmax #241d164d;text-align:left}
+.cloth-lesson:not([hidden]){display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:clamp(14px,2.5vw,26px)}
+.cloth-lesson:not([hidden])~.cloth-footer{display:none}
+.cloth-lesson figure{margin:0}.cloth-lesson img{display:block;width:100%;height:auto}
+.cloth-lesson figcaption,.cloth-lesson small,.cloth-lesson a{font-size:.8rem;line-height:1.45;color:#62513e}
+.cloth-lesson figcaption{margin-top:5px}.cloth-lesson small,.cloth-lesson a{display:block;margin:7px 0}
+@media(max-width:620px) and (orientation:portrait){.cloth-lesson:not([hidden]){display:block}.cloth-lesson figure img{max-height:32dvh;object-fit:contain}.cloth-lesson small{margin-top:14px}}
+#cloth-game .cloth-lesson h3,.cloth-culture h3{margin:0 0 5px;font-size:1.05rem;color:#234e63}
+#cloth-game .cloth-lesson p,.cloth-culture p{margin:0;line-height:1.65;font-size:.95rem}
+.cloth-lesson .cloth-continue{display:block;margin:8px 0 0 auto}
+#cloth-game .cloth-lesson{padding-top:46px}
+#cloth-game .cloth-dismiss{position:absolute;top:4px;right:5px;width:40px;height:40px;padding:0;margin:0;font:26px/1 sans-serif;border:0;background:transparent;color:#59412c;box-shadow:none}
+#cloth-game .cloth-dismiss:hover,#cloth-game .cloth-dismiss:focus-visible{background:#ecdbb9}
+.cloth-actions [data-pattern]:not([hidden]){display:grid;gap:6px;justify-items:center;width:min(32vw,220px);padding:6px;color:#fff4d9}
+.cloth-actions [data-pattern] canvas{width:100%;height:auto;display:block}
+.cloth-actions [data-pattern]:hover,.cloth-actions [data-pattern]:focus-visible{outline:3px solid #32667a;outline-offset:2px}
+@media(max-height:480px){.cloth-actions [data-pattern]:not([hidden]){width:min(30vw,160px)}}
+.cloth-culture{position:absolute;top:46%;left:2vw;transform:translateY(-50%);width:min(21vw,230px);padding:14px;background:#fff2d8f5;border:1px solid #947c58;border-left:4px solid #406477;border-radius:4px;color:#433524}
+@media(max-width:719px){.cloth-culture{top:76px;left:12px;transform:none;width:min(73vw,285px);padding:9px 12px}.cloth-culture p{font-size:.85rem}}
+@media(max-height:450px){.cloth-culture{top:55px;max-height:45vh;overflow:auto;width:24vw;padding:7px}.cloth-culture p{font-size:.76rem}}
+
+#bamboo-game[open]{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:transparent;border:0;color:#443321}
+#bamboo-game::backdrop{background:#34210e24}
+body.weaving> :not(#world):not(#bamboo-game){visibility:hidden}
+.bamboo-exit{pointer-events:auto;position:absolute;right:18px;top:20px}
+#enter-bamboo{position:absolute;bottom:68px;left:50%;transform:translateX(-50%);background:#6c412b}
+.bamboo-card{position:absolute;bottom:4dvh;left:50%;transform:translateX(-50%);width:min(580px,94vw);max-height:calc(100dvh - 82px);overflow:auto;text-align:center;background:#f9eccf;border:2px solid #91714d;border-radius:6px;box-shadow:0 5px 24px #33221155;padding:12px}
+.bamboo-card h3,.bamboo-card p{margin:4px 0 8px}.bamboo-card h3{color:#6e3828}.bamboo-card p{font-size:15px}
+.bamboo-samples{display:flex;gap:12px;justify-content:center}.bamboo-samples button{width:43%;padding:6px}.bamboo-samples canvas{width:100%;display:block;margin-bottom:4px}
+.bamboo-card figure{margin:0}.bamboo-card img{max-width:95%;max-height:32dvh}.bamboo-card a{color:#67513d}
+.bamboo-dismiss{position:absolute;top:4px;right:5px}.bamboo-card:has(figure:not([hidden])){bottom:50%;transform:translate(-50%,50%)}
+.bamboo-samples button:disabled{opacity:.45}.bamboo-samples button.held{opacity:1;box-shadow:0 0 18px #dfac58;outline:2px solid #e2b260}
+
+.bamboo-floor{position:absolute;inset:0;touch-action:none;outline:none}
+.bamboo-floor>*{position:absolute;transform:translate(-50%,-50%)}
+.bamboo-tip{width:44px;height:44px;padding:0;background:transparent;border:0;box-shadow:none;touch-action:none;cursor:grab}
+.bamboo-tip::after{content:'';display:block;margin:auto;width:16px;height:16px;border:2px solid #fff4bc;box-shadow:0 0 0 2px #953f20,0 1px 6px #493317;border-radius:50%}
+.bamboo-tip:hover,.bamboo-tip:focus-visible{background:#ffedb62b;border-radius:50%}
+.bamboo-guide{pointer-events:none;background:#fff2d8eb;color:#63432b;border:1px solid #a58157;border-radius:4px;padding:2px 5px;font-size:12px;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px))}
+.bamboo-guide::after{content:'';position:absolute;left:50%;top:100%;height:9px;border-left:1px solid #805338}
+@media(max-height:480px){.bamboo-card{padding:4px;bottom:1dvh}.bamboo-card p{margin:2px}}
+
+.bamboo-tip[data-tool=seal]{width:clamp(44px,17vw,15dvh);height:clamp(44px,17vw,15dvh)}
+.bamboo-tip[data-tool=seal]::after{display:none}
+
+#handcraft-game[open]{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:transparent;border:0;color:#443321}
+#handcraft-game::backdrop{background:transparent}
+body.handcrafting> :not(#world):not(#handcraft-game){visibility:hidden}
+#enter-handcraft{position:absolute;left:50%;transform:translateX(-50%);bottom:68px;background:#6c412b}
+.handcraft-floor{position:absolute;inset:0;touch-action:none}
+.handcraft-grip,.handcraft-target{position:absolute;transform:translate(-50%,-50%);border-radius:50%}
+.handcraft-grip{width:44px;height:44px;padding:0;background:transparent;border:0;box-shadow:none;cursor:grab;touch-action:none}
+.handcraft-grip::after{content:'';display:block;margin:auto;width:16px;height:16px;border:2px solid #fff4bf;border-radius:50%;box-shadow:0 0 0 2px #994a24;background:#9c401f88}
+.handcraft-target{pointer-events:none;width:15px;height:15px;border:2px dashed #fff2b6;box-shadow:0 0 0 1px #764723}
+.handcraft-actions{display:flex;justify-content:center;gap:10px}

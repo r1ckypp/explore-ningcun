@@ -24,7 +24,7 @@ function actor(g,robe,ink,skin,scholar){
  shape(g,scholar?'M30 25l6-8 1-12 23-3 6 13 12 4 1 7Z':'M33 24l5-11 9 1 8-12 8 12 10-3 3 12Z',robe);
  line(g,'M35 22q18-7 37 0 M62 36l6-1 M63 46l6 1',ink,2);
 }
-function quiltPrint(g){
+export function quiltPrint(g){
  const blue='#234d65',ivory='#f0e4c5';g.fillStyle=blue;g.fillRect(0,0,512,272);
  for(let f=0;f<3;f++){g.strokeStyle=ivory;g.lineWidth=f===0?5:2;g.strokeRect(7+f*8,7+f*8,498-f*16,258-f*16)}
  for(let x=32;x<490;x+=24)for(const y of [18,254])shape(g,'M'+x+' '+y+'l7-4 7 4-7 4Z',ivory);
@@ -80,5 +80,5 @@ export function puppetTheatre(){
   puppets[1].position.set(.36,1.19+.035*Math.sin(t*3),.015);puppets[1].rotation.y=Math.PI*(.13+.74*turn);
   child.position.y=.06*peek;elder.rotation.z=.045*turn;
  }
- update(2);return {group,update};
+ update(2);return {group,update,puppets};
 }

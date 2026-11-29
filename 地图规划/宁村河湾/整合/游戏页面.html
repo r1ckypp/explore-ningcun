@@ -36,7 +36,7 @@
   <div class="clock-presets"><button data-minute="360">06:00 日出</button><button data-minute="720">12:00 正午</button><button data-minute="1080">18:00 日落</button><button data-minute="0">00:00 午夜</button></div>
   <button id="clock-apply">调到此刻</button>
 </dialog>
-<nav aria-label="游览"><button id="map">全图</button><button id="open-fair">逛庙会</button><details id="craft-menu"><summary>游览路线</summary><div><button id="reset">回街口</button></div></details><button id="open-about" aria-haspopup="dialog" aria-controls="about">关于</button></nav>
+<nav aria-label="游览"><button id="map">全图</button><button id="open-fair">逛庙会</button><details id="craft-menu"><summary>游览路线</summary><div><button id="reset">回街口</button><button id="visit-bamboo">去广场福灯摊</button></div></details><button id="open-about" aria-haspopup="dialog" aria-controls="about">关于</button></nav>
 <dialog id="about" aria-labelledby="about-title">
   <div class="settings-heading"><h2 id="about-title">关于《逛宁村》</h2><button data-close>回街上</button></div>
   <p class="byline">游戏作者 <strong>Ricky</strong><br><a href="https://github.com/r1ckypp/explore-ningcun" target="_blank" rel="noopener noreferrer">《逛宁村》GitHub 仓库</a></p>
@@ -46,14 +46,56 @@
   <h3>参考原型</h3>
   <p>纸景的光影与材质参考了 Shikhar 创作的 Papertrails。</p>
   <p class="reference-links"><a href="https://github.com/xikhar/papertrails" target="_blank" rel="noopener noreferrer">Papertrails 项目</a></p>
+  <h3>素材说明</h3>
+  <p>游戏中的资料照片归原权利人所有。如有侵权，请联系作者删除：<a href="mailto:curiousbang2000@163.com">curiousbang2000@163.com</a>。</p>
 </dialog>
 <dialog id="fair-menu"><div class="settings-heading"><h2>七月十五 · 庙会</h2><button data-close>回街上</button></div>
-<h3>庙会游戏</h3><div class="options"><button data-game="0"><small>庙前广场</small>龙灯拼字</button></div><p id="stamps"></p>
-<h3>看手艺</h3><div class="options"><button data-craft="lantern">竹丝福灯</button><button data-craft="cut">刻纸龙身</button><button data-craft="cloth">蓝夹缬布摊</button><button data-craft="theatre">街角布袋戏</button></div></dialog>
-<aside id="craft-caption" hidden><strong></strong><p></p><button id="leave-craft">回街上</button></aside>
+<h3>庙会游戏</h3><div class="options"><button data-game="0"><small>庙前广场</small>龙灯拼字</button><button data-game="dye"><small>庙前街</small>夹染见花</button><button data-game="bamboo"><small>庙前广场南侧</small>竹丝福灯</button><button data-game="cut"><small>庙前广场东北侧</small>刻纸龙身</button><button data-game="theatre"><small>庙前街西口</small>街角布袋戏</button></div><p id="stamps"></p>
+</dialog>
+<button id="enter-bamboo" hidden>玩竹丝福灯</button>
+<dialog id="bamboo-game" aria-labelledby="bamboo-title">
+  <div class="cloth-heading"><div class="game-title"><small>庙前广场南侧 · 庙会</small><h2 id="bamboo-title">竹丝福灯</h2></div><button class="bamboo-exit">退出游戏</button></div>
+  <div class="bamboo-floor" tabindex="0" aria-label="灯摊走道与灯身">
+    <button class="bamboo-station" hidden></button><span class="bamboo-guide" hidden></span>
+    <button class="bamboo-tip" aria-label="拖动竹丝末端" hidden></button>
+  </div>
+  <section class="bamboo-card">
+    <h3></h3>
+    <div class="bamboo-samples"><button data-weave="open"><canvas width="180" height="80"></canvas>疏斜纹</button><button data-weave="cross"><canvas width="180" height="80"></canvas>密交叉纹</button></div>
+    <figure hidden><img alt="大埔竹编手艺人黄联安正在破篾"><figcaption><a href="https://www.dabu.gov.cn/mzdpwgltj/gkmlpt/content/2/2437/mpost_2437890.html" target="_blank" rel="noopener noreferrer">大埔竹编 · 黄联安破篾实拍</a></figcaption></figure>
+    <p role="status"></p><button class="bamboo-next"></button><button class="bamboo-dismiss" aria-label="关闭工艺介绍" hidden>×</button>
+  </section>
+</dialog>
+<dialog id="cloth-game" aria-labelledby="cloth-title">
+  <div class="cloth-heading"><div class="game-title"><small>蓝夹缬布摊 · 庙会</small><h2 id="cloth-title">夹染见花</h2></div><button id="cloth-leave">退出游戏</button></div>
+  <div class="work-floor" aria-label="染坊工位与走道" tabindex="0">
+    <div class="work-stations"><button>花板架</button><button>夹布案</button><button>染缸</button><button>揭板台</button></div>
+    <button class="work-grip" hidden></button>
+  </div>
+  <aside class="cloth-culture" hidden aria-labelledby="cloth-culture-title"><h3 id="cloth-culture-title">温州蓝夹缬</h3><p></p></aside>
+  <section class="cloth-lesson" hidden aria-labelledby="cloth-lesson-title">
+    <figure><img alt=""><figcaption></figcaption></figure>
+    <div><small></small><h3 id="cloth-lesson-title"></h3><p></p>
+      <a href="https://news.66wz.com/system/2016/10/11/104918499.shtml" target="_blank" rel="noopener noreferrer">图源 · 温州网《国家非遗－蓝夹缬》</a>
+      <button class="cloth-continue"></button>
+    </div>
+    <button class="cloth-dismiss" aria-label="关闭工序介绍">×</button>
+  </section>
+  <div class="cloth-footer"><p id="cloth-hint" role="status"></p><div class="cloth-actions">
+    <button data-pattern="opera" hidden>取戏曲板</button><button data-pattern="birds" hidden>取花鸟板</button>
+    <button id="cloth-replay" hidden>再染一方</button>
+  </div></div>
+</dialog>
+<button id="enter-handcraft" hidden></button>
+<dialog id="handcraft-game" aria-labelledby="handcraft-title">
+  <div class="cloth-heading"><div class="game-title"><small></small><h2 id="handcraft-title"></h2></div><button class="bamboo-exit">退出游戏</button></div>
+  <div class="handcraft-floor"><span class="handcraft-target" hidden></span><button class="handcraft-grip" hidden></button></div>
+  <section class="bamboo-card"><h3></h3><p role="status"></p><div class="handcraft-actions"></div></section>
+</dialog>
 <div id="villager-labels" aria-label="街上的人"></div>
 <dialog id="conversation" aria-labelledby="speaker-name"><div class="speaker-art"><img alt=""></div><div class="conversation-body"><small></small><h2 id="speaker-name"></h2><p class="spoken" aria-live="polite"></p><p class="gift-notice" role="status" hidden></p><div class="replies"></div><button class="goodbye">告辞，回街上</button></div></dialog>
 <div id="hint">点地面走动 <span>·</span> 方向键 / WASD 漫游</div>
+<button id="enter-dye-yard" hidden>玩夹染见花</button>
 <button id="join" hidden>看龙灯拼字</button>
 <section id="dragon-panel" aria-label="龙灯拼字" hidden>
   <div class="game-title"><small>庙前广场 · 龙灯会</small><h2>龙灯拼字</h2></div>
