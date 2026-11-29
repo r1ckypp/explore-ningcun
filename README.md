@@ -4,9 +4,9 @@
 
 ![three.js r182](https://img.shields.io/badge/three.js-r182-2A2A2A?style=for-the-badge) ![原创代码 MIT](https://img.shields.io/badge/Code-MIT-397D68?style=for-the-badge) [![原创资产：赛事评审与展示](https://img.shields.io/badge/Assets-Event%20review%20and%20showcase-795C46?style=for-the-badge)](LICENSES/original-assets.txt)
 
-《逛宁村》是 Ricky 制作的一款浏览器漫游游戏。七月十五，沿河走进一座立体纸景小镇，在街巷里听街坊讲庙会往事，到庙前广场看龙灯拼出「天下太平」。
+《逛宁村》是一款以温州宁村为灵感的开放探索游戏。农历七月十五，村里正赶庙会。沿河走走，两岸的水乡人家随着你的脚步，像立体书一样慢慢展开。想凑热闹，就循着锣鼓声去庙前看戏；路过手艺摊，也可以坐下来，亲手揭开一块刚染好的花布。天色渐暗，街边的灯笼亮了，刚才走过的小巷又值得逛一遍。
 
-游戏以温州宁村为灵感。城镇布局为虚构，故事根据新闻报道改编，人物对话和部分情节经过艺术创作。
+城镇布局为虚构，故事根据新闻报道改编，人物对话和部分情节经过艺术创作。
 
 [在线试玩《逛宁村》](https://r1ckypp.github.io/explore-ningcun/)
 
