@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1230" height="654" viewBox="0 0 1230 654">
+<title>逛宁村 · 河湾新地图用地底图</title>
+<defs><pattern id="rice" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(14)"><rect width="13" height="13" fill="#b7c488"/><path d="M2 0v13" stroke="#96a870" stroke-width="1.6"/></pattern><pattern id="mud" width="14" height="11" patternUnits="userSpaceOnUse"><rect width="14" height="11" fill="#c5b995"/><circle cx="4" cy="6" r="1" fill="#aba481"/></pattern></defs>
+<g id="terrain">
+<path d="M0 114H1230V565H0Z" fill="#a0c9c4"/>
+<path d="M900 114 C895 198 850 243 813 289 S740 379 739 435 S760 487 803 516 S852 553 870 565 H0 V114Z" fill="#dfd9ba"/>
+<path d="M0 114H640 Q555 146 477 150 T323 190 Q240 203 191 248 T0 315Z" fill="#afbb9a"/>
+<path d="M0 114H479 Q393 139 332 146 T176 198 T0 262Z" fill="#90a895"/>
+<path d="M0 114H293 Q206 143 172 150 T0 214Z" fill="#789586"/>
+</g>
+<g id="tidal-flats">
+<path d="M900 114H992 Q979 170 938 191 T911 216 Q898 227 871 234 Q859 243 880 245 Q894 249 861 267 T837 302 Q826 323 795 333 Q781 341 797 342 Q812 347 795 366 T759 391 Q742 385 759 351 T813 289 Q889 202 900 114Z" fill="url(#mud)"/>
+<path d="M757 476 Q773 479 789 483 T827 493 Q839 501 827 504 Q818 513 853 514 T892 530 Q890 537 910 547 T936 565 H869 Q840 538 803 516 Q766 493 757 476Z" fill="url(#mud)"/>
+</g>
+<g id="inland-water">
+<path d="M649 110 C639 132 705 141 696 161 S659 185 672 199 Q681 211 641 234 Q590 274 603 360 C606 380 624 397 623 409 S612 428 611 437 Q611 448 609 460 Q604 508 584 580 Q539 670 566 794" fill="none" stroke="#93aa8f" stroke-width="46" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M649 110 C639 132 705 141 696 161 S659 185 672 199 Q681 211 641 234 Q590 274 603 360 C606 380 624 397 623 409 S612 428 611 437 Q611 448 609 460 Q604 508 584 580 Q539 670 566 794" fill="none" stroke="#8bb8ac" stroke-width="36" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="south-river" fill="none"><path d="M0 522 C62 524 97 553 160 555 S265 550 340 550 S452 555 509 555 Q560 555 579 538 L601 520" stroke="#80b2a5" stroke-width="22.4"/></g>
+<g id="river-walk" fill="none" stroke="#e9ddbd" stroke-linejoin="round" stroke-linecap="round">
+<path d="M138 538 Q158 541 194 539 Q270 534 340 534 T491 539 Q542 541 561 532 L568 520 L564 440" stroke-width="6"/>
+<path d="M340 505V534 M147 511L145 539 M490 491L490 539" stroke-width="6"/><path d="M210.5 510V539 M285.7 505V535 M407 498V536" stroke-width="3.8"/></g>
+<g id="fair-ground" fill="#d5c2a3"><path d="M302 443L432 433 440 422 490 422 498 429 540 427 540 448 514 451 502 461 431 470 423 462 302 470Z"/><path d="M418 450L563 439 567 508Q569 527 558 535Q533 542 490 539L485 539 485 492 418 497Z"/></g>
+<g id="fields">
+<path data-crop="稻穗" d="M711 218L850 203 791 278 666 295Z" fill="url(#rice)"/>
+<path data-crop="青稻" d="M657 313L776 300 723 403 643 425Z" fill="url(#rice)"/>
+<path data-crop="菜" d="M650 453L677 450 671 486 639 490Z" fill="url(#rice)"/>
+<path data-crop="稻穗" d="M683 449L708 445 702 477 680 483Z" fill="url(#rice)"/>
+<path data-crop="菜" d="M637 507L679 501 674 535 625 544Z" fill="url(#rice)"/>
+<path data-crop="稻穗" d="M685 500L722 495 747 530 681 535Z" fill="url(#rice)"/>
+</g>
+<g id="ditches" fill="none" stroke="#88aaa0" stroke-linecap="round">
+<path d="M783 288L666 303L657 304L604 310" stroke-width="2.8"/>
+<path d="M666 295L666 303 M657 313L657 304" stroke-width="1.8"/>
+<path d="M712 483L680 488L638 495L598 500" stroke-width="2.8"/>
+<path d="M639 490L638 495 M680 483L680 488" stroke-width="1.8"/>
+</g>
+<g id="field-access" fill="none" stroke="#ad9d75">
+<path d="M643 432L643 425 M650 453L650 443 M683 449L682 437 M668 294L670 302L671 312" stroke-width="2.5"/>
+</g>
+<g id="parcels">
+<path d="M95 293L211 255 324 250 318 333 103 351Z" fill="#c9ab8b"/>
+<path d="M100 372L317 352 313 437 105 449Z" fill="#c9ab8b"/>
+<path d="M365 245L543 241 560 324 361 334Z" fill="#c9ab8b"/>
+<path d="M368 351L550 345 564 413 368 430Z" fill="#d6a88c"/>
+<path d="M114 496L309 481 306 510 140 519Z" fill="#cbbb9f"/>
+<path d="M367 478L550 465 545 510 369 514Z" fill="#d7bc93"/>
+
+
+<path d="M745 409L809 404 817 466 752 472Z" fill="#b49d7c"/>
+</g>
+<g id="seawall">
+<path d="M900 114 C895 198 850 243 813 289 S740 379 739 435 S760 487 803 516 S852 553 870 565" fill="none" stroke="#9b9d82" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M900 114 C895 198 850 243 813 289 S740 379 739 435 S760 487 803 516 S852 553 870 565" fill="none" stroke="#e6dcc0" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="street-network">
+<path d="M137 469L342 454 568 438 650 436 696 427 Q716 423 739 431 L795 432" fill="none" stroke="#a69980" stroke-width="21" stroke-linejoin="round" stroke-linecap="round"/><path d="M137 469L342 454 568 438 650 436 696 427 Q716 423 739 431 L795 432" fill="none" stroke="#f5e6c8" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M339 274L340 450 340 516" fill="none" stroke="#a69980" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/><path d="M339 274L340 450 340 516" fill="none" stroke="#f5e6c8" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148 365L339 352 557 341" fill="none" stroke="#f3e4c8" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M143 514L341 503 559 487" fill="none" stroke="#f3e4c8" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M150 317L144 466 147 514" fill="none" stroke="#f3e4c8" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M152 434L328 422" fill="none" stroke="#ead8b4" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M153 406L327 395" fill="none" stroke="#ead8b4" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M355 420L434 414" fill="none" stroke="#ead8b4" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M495 409L562 405" fill="none" stroke="#ead8b4" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M355 394L430 388" fill="none" stroke="#ead8b4" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M493 383L564 377" fill="none" stroke="#ead8b4" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M252 457L253 376" fill="none" stroke="#ead8b4" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M435 441L435 352" fill="none" stroke="#ead8b4" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M491 423L491 352" fill="none" stroke="#ead8b4" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M327 424L339 421" fill="none" stroke="#ead8b4" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M564 417L565 347" fill="none" stroke="#ead8b4" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M147 320L340 308 557 295 M557 295L557 341" fill="none" stroke="#ead8b4" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="temple-square"><path fill="#c7baa1" d="M440 381H492V427H490V464H483V469H449V464H442V428H440Z"/></g>
+<g id="bridge">
+<path d="M579 437L641 436" fill="none" stroke="#796e5e" stroke-width="24" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M578 437L642 436" fill="none" stroke="#e8d7b6" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="berth">
+<path d="M809 405L817 466" fill="none" stroke="#716f61" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="labels">
+<text x="74" y="178" fill="#354339" font-family="PingFang SC,sans-serif" font-size="20" font-weight="450">西侧低山</text>
+<text x="146" y="316" fill="#354339" font-family="PingFang SC,sans-serif" font-size="18" font-weight="450">西街住宅</text>
+<text x="413" y="295" fill="#354339" font-family="PingFang SC,sans-serif" font-size="18" font-weight="450">后街住宅</text>
+<text x="418" y="391" fill="#354339" font-family="PingFang SC,sans-serif" font-size="18" font-weight="450">汤和庙院</text>
+<text x="154" y="418" fill="#354339" font-family="PingFang SC,sans-serif" font-size="18" font-weight="450">临街住商</text>
+<text x="159" y="497" fill="#354339" font-family="PingFang SC,sans-serif" font-size="18" font-weight="450">沿街店铺</text>
+<text x="391" y="487" fill="#354339" font-family="PingFang SC,sans-serif" font-size="18" font-weight="450">庙前留白</text>
+
+
+<text x="246" y="484" fill="#354339" font-family="PingFang SC,sans-serif" font-size="15" font-weight="450">十字街口</text>
+<text x="555" y="403" fill="#354339" font-family="PingFang SC,sans-serif" font-size="15" font-weight="450">城河桥</text>
+<text x="654" y="275" fill="#354339" font-family="PingFang SC,sans-serif" font-size="18" font-weight="450">堤内稻田</text>
+
+<text x="749" y="393" fill="#354339" font-family="PingFang SC,sans-serif" font-size="16" font-weight="450">码头作业区</text>
+<text x="815" y="504" fill="#354339" font-family="PingFang SC,sans-serif" font-size="17" font-weight="450">海塘</text>
+<text x="903" y="245" fill="#354339" font-family="PingFang SC,sans-serif" font-size="16" font-weight="450">退潮滩地</text>
+<text x="970" y="427" fill="#426f70" font-family="PingFang SC,sans-serif" font-size="28" font-weight="450">河口海湾</text>
+
+<text x="995" y="475" fill="#497777" font-family="PingFang SC,sans-serif" font-size="16" font-weight="450">通外海 →</text>
+</g>
+<g id="sheet">
+<path d="M0 0H1440V114H0Z M0 565H1230V654H0Z" fill="#f7f3e8"/>
+<text x="48" y="62" fill="#33453a" font-family="PingFang SC,sans-serif" font-size="36" font-weight="600">逛宁村  /  河湾新地图</text>
+<text x="50" y="94" fill="#354339" font-family="PingFang SC,sans-serif" font-size="17" font-weight="450">地形与用地底图　·　俯视规划</text>
+<text x="1010" y="70" fill="#354339" font-family="PingFang SC,sans-serif" font-size="18" font-weight="450">方案 01　 /　北 ↑</text>
+<text x="48" y="603" fill="#354339" font-family="PingFang SC,sans-serif" font-size="19" font-weight="450">主街由西向东过桥，穿过堤内农地后登塘，接入靠泊作业区。</text>
+<text x="48" y="635" fill="#354339" font-family="PingFang SC,sans-serif" font-size="15" font-weight="450">规划示意　·　位置与距离为游览设计　·　色块表示用地范围</text>
+</g>
+</svg>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#886438"><link rel="icon" href="data:,"><title>逛宁村 · 七月十五</title><link rel="stylesheet" href="./style.css"></head>
+<body><div id="paths"></div><div id="pad" aria-label="移动方向">↑<br>← ↓ →</div><canvas id="world" tabindex="0" aria-label="宁村立体纸景，以方向键走动或点击地面"></canvas>
+<header><div class="seal" aria-hidden="true">宁<br>村</div><div><small>七月十五 · 庙会</small><h1>逛宁村</h1></div></header>
+<div class="village-tools" role="group" aria-label="随身工具">
+<button id="sound-control" aria-pressed="false">开启声音</button>
+<button id="open-bag" aria-haspopup="dialog">背包</button>
+<button id="open-settings" aria-haspopup="dialog" aria-controls="settings">设置</button>
+</div>
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="settings-heading"><h2 id="settings-title">设置</h2><button id="close-settings" aria-label="关闭设置">关闭</button></div>
+  <fieldset><legend>镜头</legend>
+    <label class="setting-line" for="lens-enabled">启用景深<input id="lens-enabled" type="checkbox" checked></label>
+    <div class="setting-line"><label for="lens-strength">模糊强度 <small>默认 30%</small></label><output id="lens-value" for="lens-strength">30%</output></div>
+    <input id="lens-strength" type="range" min="0" max="200" step="1" value="30">
+    <div class="lens-scale" aria-hidden="true"><span>0%</span><span>100%</span><span>200%</span></div>
+  </fieldset>
+  <fieldset><legend>建筑折纸</legend>
+    <div class="setting-line"><label for="fold-range">展开触发范围</label><output id="fold-range-value" for="fold-range">1.35 倍</output></div>
+    <input id="fold-range" type="range" min="60" max="200" step="5" value="135">
+    <div class="lens-scale" aria-hidden="true"><span>近 · 0.60 倍</span><span>远 · 2.00 倍</span></div>
+    <div class="setting-line"><label for="fold-limit">同时展开上限</label><output id="fold-limit-value" for="fold-limit">6 栋</output></div>
+    <input id="fold-limit" type="range" min="1" max="12" step="1" value="6">
+    <div class="lens-scale" aria-hidden="true"><span>1 栋</span><span>12 栋</span></div>
+    <button type="button" id="replay-fold">在当前位置重看展开</button>
+  </fieldset>
+</dialog>
+<dialog id="bag" aria-labelledby="bag-title"><div class="bag-head"><h2 id="bag-title">我的背包</h2><button class="bag-close">回街上</button></div>
+<p class="bag-empty">里面还是空的。街上有人想和你聊聊。</p><div class="bag-shelf"></div>
+<article class="bag-detail" hidden><img alt=""><small></small><h3 tabindex="-1"></h3><p></p><button class="bag-back">查看其他物件</button></article></dialog>
+<button id="place" aria-haspopup="dialog" aria-controls="village-clock"><span id="place-name">庙前街</span> · <span id="distance">0 米</span> · <time id="clock-face">10:00</time> ▾</button>
+<dialog id="village-clock" aria-labelledby="clock-title">
+  <div class="settings-heading"><h2 id="clock-title">选择时间</h2><button id="clock-cancel">取消</button></div>
+  <label for="clock-range">村里的时间</label><output id="clock-preview" for="clock-range">10:00</output>
+  <input id="clock-range" type="range" min="0" max="95" step="1">
+  <div class="clock-presets"><button data-minute="360">06:00 日出</button><button data-minute="720">12:00 正午</button><button data-minute="1080">18:00 日落</button><button data-minute="0">00:00 午夜</button></div>
+  <button id="clock-apply">调到此刻</button>
+</dialog>
+<nav aria-label="游览"><button id="map">全图</button><button id="open-fair">逛庙会</button><details id="craft-menu"><summary>游览路线</summary><div><button id="reset">回街口</button><button id="visit-bamboo">去广场福灯摊</button></div></details><button id="open-about" aria-haspopup="dialog" aria-controls="about">关于</button></nav>
+<dialog id="about" aria-labelledby="about-title">
+  <div class="settings-heading"><h2 id="about-title">关于《逛宁村》</h2><button data-close>回街上</button></div>
+  <p class="byline">游戏作者 <strong>Ricky</strong><br><a href="https://github.com/r1ckypp/explore-ningcun" target="_blank" rel="noopener noreferrer">《逛宁村》GitHub 仓库</a></p>
+  <h3>游戏背景</h3>
+  <p>七月十五，走进以温州宁村为灵感的纸景街巷。你可以沿河散步，听街坊讲庙会往事，也可以到庙前广场，看龙队用一盏盏龙灯拼出「天下太平」。</p>
+  <p>游戏中的城镇布局为虚构。故事根据新闻报道改编，人物对话和部分情节经过艺术创作。</p>
+  <h3>参考原型</h3>
+  <p>纸景的光影与材质参考了 Shikhar 创作的 Papertrails。</p>
+  <p class="reference-links"><a href="https://github.com/xikhar/papertrails" target="_blank" rel="noopener noreferrer">Papertrails 项目</a></p>
+  <h3>素材说明</h3>
+  <p>游戏中的资料照片归原权利人所有。如有侵权，请联系作者删除：<a href="mailto:curiousbang2000@163.com">curiousbang2000@163.com</a>。</p>
+</dialog>
+<dialog id="fair-menu"><div class="settings-heading"><h2>七月十五 · 庙会</h2><button data-close>回街上</button></div>
+<h3>庙会游戏</h3><div class="options"><button data-game="0"><small>庙前广场</small>龙灯拼字</button><button data-game="dye"><small>庙前街</small>夹染见花</button><button data-game="bamboo"><small>庙前广场南侧</small>竹丝福灯</button><button data-game="cut"><small>庙前广场东北侧</small>刻纸龙身</button><button data-game="theatre"><small>庙前街西口</small>街角布袋戏</button></div><p id="stamps"></p>
+</dialog>
+<button id="enter-bamboo" hidden>玩竹丝福灯</button>
+<dialog id="bamboo-game" aria-labelledby="bamboo-title">
+  <div class="cloth-heading"><div class="game-title"><small>庙前广场南侧 · 庙会</small><h2 id="bamboo-title">竹丝福灯</h2></div><button class="bamboo-exit">退出游戏</button></div>
+  <div class="bamboo-floor" tabindex="0" aria-label="灯摊走道与灯身">
+    <button class="bamboo-station" hidden></button><span class="bamboo-guide" hidden></span>
+    <button class="bamboo-tip" aria-label="拖动竹丝末端" hidden></button>
+  </div>
+  <section class="bamboo-card">
+    <h3></h3>
+    <div class="bamboo-samples"><button data-weave="open"><canvas width="180" height="80"></canvas>疏斜纹</button><button data-weave="cross"><canvas width="180" height="80"></canvas>密交叉纹</button></div>
+    <figure hidden><img alt="大埔竹编手艺人黄联安正在破篾"><figcaption><a href="https://www.dabu.gov.cn/mzdpwgltj/gkmlpt/content/2/2437/mpost_2437890.html" target="_blank" rel="noopener noreferrer">大埔竹编 · 黄联安破篾实拍</a></figcaption></figure>
+    <p role="status"></p><button class="bamboo-next"></button><button class="bamboo-dismiss" aria-label="关闭工艺介绍" hidden>×</button>
+  </section>
+</dialog>
+<dialog id="cloth-game" aria-labelledby="cloth-title">
+  <div class="cloth-heading"><div class="game-title"><small>蓝夹缬布摊 · 庙会</small><h2 id="cloth-title">夹染见花</h2></div><button id="cloth-leave">退出游戏</button></div>
+  <div class="work-floor" aria-label="染坊工位与走道" tabindex="0">
+    <div class="work-stations"><button>花板架</button><button>夹布案</button><button>染缸</button><button>揭板台</button></div>
+    <button class="work-grip" hidden></button>
+  </div>
+  <aside class="cloth-culture" hidden aria-labelledby="cloth-culture-title"><h3 id="cloth-culture-title">温州蓝夹缬</h3><p></p></aside>
+  <section class="cloth-lesson" hidden aria-labelledby="cloth-lesson-title">
+    <figure><img alt=""><figcaption></figcaption></figure>
+    <div><small></small><h3 id="cloth-lesson-title"></h3><p></p>
+      <a href="https://news.66wz.com/system/2016/10/11/104918499.shtml" target="_blank" rel="noopener noreferrer">图源 · 温州网《国家非遗－蓝夹缬》</a>
+      <button class="cloth-continue"></button>
+    </div>
+    <button class="cloth-dismiss" aria-label="关闭工序介绍">×</button>
+  </section>
+  <div class="cloth-footer"><p id="cloth-hint" role="status"></p><div class="cloth-actions">
+    <button data-pattern="opera" hidden>取戏曲板</button><button data-pattern="birds" hidden>取花鸟板</button>
+    <button id="cloth-replay" hidden>再染一方</button>
+  </div></div>
+</dialog>
+<button id="enter-handcraft" hidden></button>
+<dialog id="handcraft-game" aria-labelledby="handcraft-title">
+  <div class="cloth-heading"><div class="game-title"><small></small><h2 id="handcraft-title"></h2></div><button class="bamboo-exit">退出游戏</button></div>
+  <div class="handcraft-floor"><span class="handcraft-target" hidden></span><button class="handcraft-grip" hidden></button></div>
+  <section class="bamboo-card"><h3></h3><p role="status"></p><div class="handcraft-actions"></div></section>
+</dialog>
+<div id="villager-labels" aria-label="街上的人"></div>
+<dialog id="conversation" aria-labelledby="speaker-name"><div class="speaker-art"><img alt=""></div><div class="conversation-body"><small></small><h2 id="speaker-name"></h2><p class="spoken" aria-live="polite"></p><p class="gift-notice" role="status" hidden></p><div class="replies"></div><button class="goodbye">告辞，回街上</button></div></dialog>
+<div id="hint">点地面走动 <span>·</span> 方向键 / WASD 漫游</div>
+<button id="enter-dye-yard" hidden>玩夹染见花</button>
+<button id="join" hidden>看龙灯拼字</button>
+<section id="dragon-panel" aria-label="龙灯拼字" hidden>
+  <div class="game-title"><small>庙前广场 · 龙灯会</small><h2>龙灯拼字</h2></div>
+  <button id="quit">回街上</button>
+  <div class="guess-tray"><small id="dragon-count"></small><strong id="dragon-message" role="status"></strong><div id="answers"></div></div>
+  <div id="celebration" hidden><figure><img src="./龙队合影.jpg" alt="宁村五支龙队拼出天下太平的现场合影"><figcaption>宁村拼字龙灯 · 巡游现场</figcaption></figure><details class="craft-note"><summary>看龙灯的美术出处</summary><p>队形取自宁村拼字龙灯。游戏为七节龙身另绘透空鳞纹，取意乐清龙船花。</p><a href="https://www.ihchina.cn/project_details/13929/" target="_blank" rel="noopener noreferrer">中国非遗网 · 乐清细纹刻纸</a></details><div><button id="replay">再看一场</button> <button id="return">回街上走走</button></div></div>
+</section>
+<div id="status" role="status">正在展开纸景…</div><!-- runtime --></body></html>
