@@ -303,6 +303,7 @@ async function start(){
  };
  const templeWalk=document.createElement('button');templeWalk.id='visit-temple-front';templeWalk.textContent='走到汤和庙前';tour.after(templeWalk);
  templeWalk.onclick=()=>{overview=false;goals=walkingPath([x,z],[templeX,gateZ+26]);refresh()};
+ for(const key of ['cut','theatre'])$('visit-'+key).onclick=()=>{overview=false;goals=walkingPath([x,z],game.handcraft.entries[key]);refresh()};
  $('visit-bamboo').onclick=()=>{overview=false;goals=walkingPath([x,z],game.bamboo.entry);refresh()};
  const bankButton=document.createElement('button');bankButton.id='visit-bank';bankButton.textContent='逛南河岸';tour.after(bankButton);
  bankButton.onclick=()=>{

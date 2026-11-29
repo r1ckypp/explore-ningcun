@@ -72,6 +72,19 @@ export function puppetTheatre(){
  const puppets=['#b55c46','#65938f'].map((color,i)=>{
   const mat=print(200,256,g=>{g.scale(2,2);actor(g,color,'#463e36','#f3d7a3',i===1)});
   const m=new T.Mesh(new T.PlaneGeometry(.55,.72),mat);m.castShadow=true;group.add(m);return m});
+ // The top of the paper handle is the grip point.
+ const paper=new T.PlaneGeometry(.15,.20);
+ paper.translate(0,-.10,0);
+ const littleLamp=new T.Mesh(paper,print(96,128,g=>{
+  line(g,'M25 32L48 3 71 32','#dfb76c',5);
+  shape(g,'M24 32H72L89 49 92 69 84 85 69 96H27L12 84 4 65 9 47Z','#ad4733');
+  shape(g,'M29 36H67L77 50 79 69 70 89H26L17 69 19 50Z','#dc6948');
+  line(g,'M34 36Q21 61 34 91 M62 36Q75 61 62 91','#ad4733',3);
+  shape(g,'M23 29H73V37H23Z M27 89H69V97H27Z','#e8ba69');
+  line(g,'M48 97v10','#e8ba69',4);
+  shape(g,'M44 105h8l5 17-7-2-3 5-7-3Z','#cb593d');
+ }));
+ littleLamp.visible=false;group.add(littleLamp);
  const child=spectator(6),elder=spectator(25);group.add(child,elder);child.position.set(-1.23,0,.90);elder.position.set(1.24,0,.84);
  function update(t){
   const beat=(t%8)/8,peek=T.MathUtils.smoothstep(beat,.05,.25)*(1-T.MathUtils.smoothstep(beat,.53,.64));
@@ -80,5 +93,5 @@ export function puppetTheatre(){
   puppets[1].position.set(.36,1.19+.035*Math.sin(t*3),.015);puppets[1].rotation.y=Math.PI*(.13+.74*turn);
   child.position.y=.06*peek;elder.rotation.z=.045*turn;
  }
- update(2);return {group,update,puppets};
+ update(2);return {group,update,puppets,littleLamp};
 }

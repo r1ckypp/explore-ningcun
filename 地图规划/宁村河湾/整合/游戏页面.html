@@ -33,10 +33,10 @@
   <div class="settings-heading"><h2 id="clock-title">选择时间</h2><button id="clock-cancel">取消</button></div>
   <label for="clock-range">村里的时间</label><output id="clock-preview" for="clock-range">10:00</output>
   <input id="clock-range" type="range" min="0" max="95" step="1">
-  <div class="clock-presets"><button data-minute="360">06:00 日出</button><button data-minute="720">12:00 正午</button><button data-minute="1080">18:00 日落</button><button data-minute="0">00:00 午夜</button></div>
+  <div class="clock-presets"><button data-minute="360">06:00 日出</button><button data-minute="720">12:00 正午</button><button data-minute="1080">18:00 日落</button><button data-minute="1320">22:00 夜间</button></div>
   <button id="clock-apply">调到此刻</button>
 </dialog>
-<nav aria-label="游览"><button id="map">全图</button><button id="open-fair">逛庙会</button><details id="craft-menu"><summary>游览路线</summary><div><button id="reset">回街口</button><button id="visit-bamboo">去广场福灯摊</button></div></details><button id="open-about" aria-haspopup="dialog" aria-controls="about">关于</button></nav>
+<nav aria-label="游览"><button id="map">全图</button><button id="open-fair">逛庙会</button><details id="craft-menu"><summary>游览路线</summary><div><button id="reset">回街口</button><button id="visit-bamboo">去广场福灯摊</button><button id="visit-cut">去广场刻纸摊</button><button id="visit-theatre">去广场布袋戏台</button></div></details><button id="open-about" aria-haspopup="dialog" aria-controls="about">关于</button></nav>
 <dialog id="about" aria-labelledby="about-title">
   <div class="settings-heading"><h2 id="about-title">关于《逛宁村》</h2><button data-close>回街上</button></div>
   <p class="byline">游戏作者 <strong>Ricky</strong><br><a href="https://github.com/r1ckypp/explore-ningcun" target="_blank" rel="noopener noreferrer">《逛宁村》GitHub 仓库</a></p>
@@ -50,7 +50,7 @@
   <p>游戏中的资料照片归原权利人所有。如有侵权，请联系作者删除：<a href="mailto:curiousbang2000@163.com">curiousbang2000@163.com</a>。</p>
 </dialog>
 <dialog id="fair-menu"><div class="settings-heading"><h2>七月十五 · 庙会</h2><button data-close>回街上</button></div>
-<h3>庙会游戏</h3><div class="options"><button data-game="0"><small>庙前广场</small>龙灯拼字</button><button data-game="dye"><small>庙前街</small>夹染见花</button><button data-game="bamboo"><small>庙前广场南侧</small>竹丝福灯</button><button data-game="cut"><small>庙前广场东北侧</small>刻纸龙身</button><button data-game="theatre"><small>庙前街西口</small>街角布袋戏</button></div><p id="stamps"></p>
+<h3>庙会游戏</h3><div class="options"><button data-game="0"><small>庙前广场</small>龙灯拼字</button><button data-game="dye"><small>庙前街</small>夹染见花</button><button data-game="bamboo"><small>庙前广场南侧</small>竹丝福灯</button><button data-game="cut"><small>庙前广场北侧</small>刻纸龙身</button><button data-game="theatre"><small>庙前广场西侧</small>街角布袋戏</button></div><p id="stamps"></p>
 </dialog>
 <button id="enter-bamboo" hidden>玩竹丝福灯</button>
 <dialog id="bamboo-game" aria-labelledby="bamboo-title">
@@ -89,7 +89,11 @@
 <button id="enter-handcraft" hidden></button>
 <dialog id="handcraft-game" aria-labelledby="handcraft-title">
   <div class="cloth-heading"><div class="game-title"><small></small><h2 id="handcraft-title"></h2></div><button class="bamboo-exit">退出游戏</button></div>
-  <div class="handcraft-floor"><span class="handcraft-target" hidden></span><button class="handcraft-grip" hidden></button></div>
+  <div class="handcraft-floor" tabindex="0" aria-label="工位与操作区"><button class="cut-station" hidden></button><span class="puppet-speech" role="status" hidden></span><span class="handcraft-target" hidden></span><button class="handcraft-grip" hidden></button></div>
+  <aside class="cut-note" hidden><strong>乐清龙船花</strong><p>在乐清，匠人把细纹刻纸贴在龙船灯四周。灯光从刻空处透出，花纹便亮了起来。</p><button type="button">查看更多</button></aside>
+  <dialog class="cut-reading" aria-label="乐清龙船花介绍"><h3>龙船上的纸花</h3><p>乐清细纹刻纸源于民间的「龙船花」。看一盏乐清首饰龙，四周的装饰就用到了这种刻纸。早期多刻几何纹，后来几厘米见方的纸上也能刻出花鸟、山水和戏曲人物。</p><p>刚才刻鳞纹时，你取走了纹线围住的纸，留下的红纸仍连成一片。游戏用柳叶、月牙两种简化纹样，让你从这一刀的留空，看到整片纸贴到龙身上的效果。</p><a href="https://www.ihchina.cn/project_details/13929/" target="_blank" rel="noopener noreferrer">延伸阅读 · 中国非物质文化遗产网</a><button>回到龙身</button></dialog>
+  <aside class="puppet-note" hidden><strong>单档布袋戏</strong><p>一人藏在台后，双手操偶，也给台上的角色配声。</p><button type="button">查看更多</button></aside>
+  <dialog class="puppet-reading" aria-label="单档布袋戏介绍"><h3>一人怎样演一台戏？</h3><p>在温州平阳、苍南一带，单档布袋戏也叫「掌上戏」。小戏台搭在戏箱上，艺人坐在幕后，把手伸进偶衣，靠手指和手腕带出人物的探头、转身和行礼。</p><p>「单档」说的是一个人担起一台戏。两个角色交谈时，艺人一边换声口，一边让开口的偶动、听话的偶停。游戏里的《庙会上相逢》是为试玩编写的小段。</p><a href="https://wmbwg.wzu.edu.cn/info/1015/3032.htm" target="_blank" rel="noopener noreferrer">延伸阅读 · 温州民俗博物馆</a><button>回到戏台</button></dialog>
   <section class="bamboo-card"><h3></h3><p role="status"></p><div class="handcraft-actions"></div></section>
 </dialog>
 <div id="villager-labels" aria-label="街上的人"></div>

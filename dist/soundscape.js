@@ -11,6 +11,7 @@ const corners=[
 export function fairSound(button,asset=path=>path){
  let riverbank=false;
  let ctx,master,music,ambient,epoch=0,mode='street',muted=false,serial=0;
+ let musicStartsAfter=0;
  let nextStreet=0,stride=0,lastStep=-1,quiet=false;
  const cache=new Map(),loops=new Map();
  try{muted=localStorage.getItem('ningcun-sound')==='off'}catch{}
@@ -35,7 +36,7 @@ export function fairSound(button,asset=path=>path){
   if(!ctx||muted)return;
   const buffer=await load(id).catch(()=>null);
   if(!buffer||revision!==serial||muted)return;
-  const now=ctx.currentTime,fade=1.8;
+  const now=Math.max(ctx.currentTime,musicStartsAfter),fade=id==='theatre'?.22:1.8;
   if(!loops.has(id)){
    const gain=ctx.createGain();gain.gain.value=0;gain.connect(music);
    const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;source.connect(gain);
@@ -66,8 +67,18 @@ export function fairSound(button,asset=path=>path){
  };
  document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)void ctx.suspend().catch(()=>{});else if(!muted)void ctx.resume().catch(()=>{})});
  function setMode(id){
-  if(mode===id)return;mode=id;stride=0;if(!ctx)return;
-  nextStreet=ctx.currentTime+3;glide(ambient.gain,outdoors(id)&&!quiet?1:0,.32);void mix()
+  if(mode===id)return;
+  const theatreChange=id==='theatre'||mode==='theatre';
+  mode=id;stride=0;if(!ctx)return;
+  if(theatreChange){
+   // Finish the outgoing cue before starting the next one, even on a quick exit.
+   musicStartsAfter=ctx.currentTime+.08;
+   for(const {source,gain} of loops.values()){
+    glide(gain.gain,0,.08);source.onended=()=>{source.disconnect();gain.disconnect()};source.stop(musicStartsAfter);
+   }
+   loops.clear();
+  }
+  nextStreet=ctx.currentTime+3;glide(ambient.gain,outdoors(id)&&!quiet?1:0,theatreChange?.08:.32);void mix()
  }
  function duck(value){
   quiet=value;if(!ctx)return;glide(music.gain,value?.23:.61,.55);

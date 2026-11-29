@@ -107,3 +107,19 @@ body.handcrafting> :not(#world):not(#handcraft-game){visibility:hidden}
 .handcraft-grip::after{content:'';display:block;margin:auto;width:16px;height:16px;border:2px solid #fff4bf;border-radius:50%;box-shadow:0 0 0 2px #994a24;background:#9c401f88}
 .handcraft-target{pointer-events:none;width:15px;height:15px;border:2px dashed #fff2b6;box-shadow:0 0 0 1px #764723}
 .handcraft-actions{display:flex;justify-content:center;gap:10px}
+
+.cut-station{position:absolute;transform:translate(-50%,-50%);background:#70402d;color:#fff1ce}
+.puppet-speech{position:absolute;transform:translate(-50%,-100%);max-width:78vw;background:#fff2d4;color:#513623;border:1px solid #9b774e;border-radius:6px 9px 4px 7px;box-shadow:2px 3px 0 #67452852;padding:8px 12px;white-space:nowrap;pointer-events:none}
+.puppet-speech::after{content:'';position:absolute;top:100%;left:49%;border:7px solid transparent;border-top-color:#fff2d4}
+:is(.puppet-note,.cut-note){position:absolute;left:2vw;top:32%;width:min(19vw,195px);padding:12px;background:#fff1d6f2;border-left:3px solid #93533a}
+:is(.puppet-note,.cut-note) p{margin:5px 0}:is(.puppet-note,.cut-note) button{padding:4px 8px}
+:is(.puppet-reading,.cut-reading){width:min(450px,92vw);max-height:82dvh;overflow:auto;background:#fff2d9;color:#513623;padding:20px;border:2px solid #997953}
+:is(.puppet-reading,.cut-reading) h3{margin:0}:is(.puppet-reading,.cut-reading) p{line-height:1.7}:is(.puppet-reading,.cut-reading) a{color:#695036}:is(.puppet-reading,.cut-reading) button{display:block;margin:12px 0 0 auto}
+@media(max-width:680px){:is(.puppet-note,.cut-note){top:94px;left:8px;width:165px;font-size:12px;padding:6px 9px}:is(.puppet-note,.cut-note) p{margin:2px 0}}
+@media(max-height:460px){:is(.puppet-note,.cut-note){top:78px;font-size:12px;padding:5px}}
+
+.handcraft-actions button:has(canvas){width:min(38vw,215px);padding:6px}
+.handcraft-actions canvas{display:block;width:100%;height:auto;margin-bottom:5px}
+@media(max-height:480px){.handcraft-actions button:has(canvas){width:min(32vw,140px)}}
+
+.plaza-game-label{position:absolute;transform:translate(-50%,-100%);background:#fff0ce;color:#5d3724;border:1px solid #976b40;padding:4px 9px;border-radius:3px}

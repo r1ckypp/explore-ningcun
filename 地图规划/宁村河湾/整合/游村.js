@@ -57,14 +57,14 @@ export async function villagePlay({scene,sky,sun,fill,life,avatar,reduced,height
  stage.scale.setScalar(scale);scene.add(stage);
  const danceView={at:new T.Vector3(cx,height(cx,cz)+1,cz),distance:89,pitch:66};
  const fair=dragonFair(stage,()=>{
-  halt();view=danceView;avatar.visible=false;life.streetPeople.visible=false;sound.setMode('dragon');
- },()=>{view=null;avatar.visible=true;life.streetPeople.visible=true;sound.explore(0)},reduced,key=>{memory.remember(key);if(key==='dragon.finished')award(0)},sound.cue,true);
+  halt();view=danceView;avatar.visible=false;life.streetPeople.visible=false;handcraft.showStalls(false);sound.setMode('dragon');
+ },()=>{view=null;avatar.visible=true;life.streetPeople.visible=true;handcraft.showStalls(true);sound.explore(0)},reduced,key=>{memory.remember(key);if(key==='dragon.finished')award(0)},sound.cue,true);
  stage.position.set(cx-scale*fair.origin.x,height(cx,cz)+.25,cz-scale*fair.origin.z);
  const join=$('join');
  document.querySelector('[data-game="0"]').onclick=()=>{$('fair-menu').close();fair.open()};
  const theatre=puppetTheatre(),cut=dragon();
  const exhibits={
-  cut:[cut,494,451,3.2],theatre:[theatre.group,438,426,4]
+  cut:[cut,cx+10,performanceCourt.north-11,3.2],theatre:[theatre.group,performanceCourt.left-10,cz,4]
  };
  const layers={cut:2,theatre:3};
  for(const [key,[mesh,x,z,k]] of Object.entries(exhibits)){
@@ -74,7 +74,7 @@ export async function villagePlay({scene,sky,sun,fill,life,avatar,reduced,height
  }
  for(const [i,part] of cut.userData.procession.entries())part.pivot.visible=part.dancer.visible=i===4;
  const workshop=clothGame($('cloth-game'),reduced,scene,height,blocks,()=>{
-  avatar.visible=true;life.streetPeople.visible=true;cut.visible=theatre.group.visible=true;sound.explore(0);$('open-fair').focus();
+  avatar.visible=true;life.streetPeople.visible=true;handcraft.showStalls(true);sound.explore(0);$('open-fair').focus();
  });
  const bambooEntry=$('enter-bamboo');
  const bamboo=bambooGame($('bamboo-game'),scene,height,blocks,()=>{
@@ -84,10 +84,10 @@ export async function villagePlay({scene,sky,sun,fill,life,avatar,reduced,height
  bambooEntry.onclick=enterBamboo;
  document.querySelector('[data-game="bamboo"]').onclick=()=>{$('fair-menu').close();enterBamboo()};
  const yardEntry=$('enter-dye-yard');
- function enterDyeYard(){halt();avatar.visible=false;life.streetPeople.visible=false;cut.visible=theatre.group.visible=false;sound.setMode('cloth');workshop.open()}
+ function enterDyeYard(){halt();avatar.visible=false;life.streetPeople.visible=false;handcraft.showStalls(false);sound.setMode('cloth');workshop.open()}
  yardEntry.onclick=enterDyeYard;
  document.querySelector('[data-game="dye"]').onclick=()=>{$('fair-menu').close();enterDyeYard()};
- const handcraft=streetHandcrafts($('handcraft-game'),scene,layers,cut,theatre,()=>{
+ const handcraft=streetHandcrafts($('handcraft-game'),scene,layers,cut,theatre,blocks,()=>{
   avatar.visible=true;life.streetPeople.visible=true;sound.explore(0);$('open-fair').focus();
  });
  function enterHandcraft(key){
@@ -97,6 +97,12 @@ export async function villagePlay({scene,sky,sun,fill,life,avatar,reduced,height
  const handEntry=$('enter-handcraft');
  for(const key of Object.keys(exhibits))document.querySelector('[data-game="'+key+'"]').onclick=()=>enterHandcraft(key);
  handEntry.onclick=()=>enterHandcraft(handEntry.dataset.game);
+ const stallLabels=Object.entries(handcraft.entries).map(([key,[sx,sz]])=>{
+  const label=document.createElement('button');label.className='plaza-game-label';label.hidden=true;
+  label.textContent=handcraft.titles[key];document.body.append(label);
+  label.onclick=()=>{halt();if(handcraft.nearby(avatar.position.x,avatar.position.z)===key)enterHandcraft(key);else goTo([sx,sz])};
+  return {label,sx,sz,anchor:new T.Vector3(sx,height(sx,sz)+(key==='cut'?5:8),sz-3)};
+ });
  const loader=new T.TextureLoader(),spots=[[451,436],[449,460],[495,443]];
  const residents=await Promise.all(villagers.map(async(character,i)=>{
   const [x,z]=spots[i],h=character.height*6;
@@ -118,12 +124,17 @@ export async function villagePlay({scene,sky,sun,fill,life,avatar,reduced,height
   if(!view){sound.explore(x>580?12:0);sound.walk((x-466)/8,(z-445)/8,walk/8)}
   if(pending&&Math.hypot(x-pending.x,z-pending.z)<9)talk(pending);
   const busy=!!view||!!document.querySelector('dialog[open]');
+  for(const {label,sx,sz,anchor} of stallLabels){
+   projected.copy(anchor).project(camera);
+   label.hidden=busy||!fairVisible||overview||Math.hypot(x-sx,z-sz)>58||Math.abs(projected.x)>.89||Math.abs(projected.y)>.88||Math.abs(projected.z)>1;
+   if(!label.hidden){label.style.left=(50+50*projected.x)+'%';label.style.top=(50-50*projected.y)+'%'}
+  }
   const nearby=handcraft.nearby(x,z);
   handEntry.hidden=busy||overview||!fairVisible||!nearby;
   if(!handEntry.hidden){handEntry.dataset.game=nearby;handEntry.textContent='玩'+handcraft.titles[nearby]}
   bambooEntry.hidden=busy||overview||!fairVisible||!bamboo.inReach(x,z);
   yardEntry.hidden=busy||overview||!fairVisible||!workshop.inReach(x,z);
-  join.hidden=busy||overview||!fairVisible||x<performanceCourt.left||x>performanceCourt.right||z<performanceCourt.north||z>performanceCourt.south;
+  join.hidden=busy||!!nearby||overview||!fairVisible||x<performanceCourt.left||x>performanceCourt.right||z<performanceCourt.north||z>performanceCourt.south;
   for(const r of residents){
    const {tag}=r;projected.copy(r.npc.position);projected.y+=r.h*1.06;projected.project(camera);
    tag.hidden=busy||overview||Math.hypot(x-r.x,z-r.z)>43||Math.abs(projected.x)>.94||Math.abs(projected.y)>.9||Math.abs(projected.z)>1;
