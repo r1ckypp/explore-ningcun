@@ -1,3 +1,5 @@
+import {paperFigure} from './paper-figures.js';
+import {drawSpectator} from './spectators.js';
 import * as T from './three.module.js';
 
 const painted = new Map();
@@ -109,7 +111,18 @@ function figure(kind,seed) {
 }
 export function person(kind='local',seed=1){
   const key=Math.abs(Math.floor(seed))%24,group=new T.Group();
-  group.add(card(figure(kind,key),.54,.85,.027)); return group;
+  group.add(paperFigure(figure(kind,key),.54,.85,{
+    width:72,height:112,neck:40,hem:84,center:36,dancer:kind==='dancer'
+  })); return group;
+}
+export function spectator(id){
+ const age=Math.floor(id/8),height=[.64,.91,.88,.80][age];
+ const mat=texture('spectator:'+id,82,114,c=>drawSpectator(c,id),id+81);
+ const group=new T.Group();
+ group.add(paperFigure(mat,height*82/114,height,{
+    width:82,height:114,neck:age===0?45:37,hem:id===4||id===12?88:age===0?81:79,
+    center:41,mirror:id%2===1
+  }));return group;
 }
 function dragonArt(part,i){
   return texture('dragon:'+part+(i%3),part==='head'?168:128,108,(c)=>{
@@ -142,6 +155,14 @@ function dragonArt(part,i){
         line(c,'M'+(x+2)+' '+(69-Math.sin(k*.9)*5)+' l4 7','#a46f3f',1);
       }
       line(c,'M11 48 Q4 61 12 74 M113 44 Q123 53 117 68',cream,2);
+      // Paired open cuts leave a continuous scarlet belly for the distant letterform.
+      c.save();c.globalCompositeOperation='destination-out';
+      for(let k=0;k<5;k++){
+        const x=16+k*20,y=49-8*Math.sin(k*.72);
+        fill(c,'M'+x+' '+y+'q6-8 15-6-4 8-15 9Z','#000');
+        fill(c,'M'+(x+4)+' '+(y+8)+'q4-4 10-4-3 5-10 6Z','#000');
+      }
+      c.restore();
     }
   },13+i);
 }
@@ -193,22 +214,58 @@ function tree(seed){
     canopy.position.set((i-1)*.11,.74+.09*i,(i-1)*.13);canopy.rotation.y=(i-1)*.70;group.add(canopy);
   }return group;
 }
-function lanternPaper(){
-  return texture('lantern',80,104,c=>{
-    fill(c,'M38 3 L42 3 42 12 38 12Z','#7a563a');
-    fill(c,'M24 16 Q40 7 56 16 L65 29 Q74 48 62 65 L55 73 25 73 Q10 66 11 45 Q10 28 24 16Z','#bb4936','#824934',1.2);
-    fill(c,'M35 15 Q22 42 34 71 L44 72 Q36 46 45 15Z','#d96942');
-    for(const x of [23,31,48,56])line(c,'M'+x+' 17 Q'+(x+(x<40?-12:12))+' 45 '+x+' 71','#e2924b',1);
-    fill(c,'M25 12 L55 12 56 18 24 18Z M24 70 L56 70 53 76 27 76Z','#d3a152','#75553b',.7);
-    line(c,'M40 76 l0 8 M35 96 l4 -13 M39 99 l1 -16 M44 95 l-3 -12','#bc653c',2);
-  },8);
+function lanternPaper(red){
+  return texture('bamboo-lantern:'+red,384,128,(c,r)=>{
+    c.fillStyle=red?'#ae231c':'#ceaa70';c.fillRect(0,0,384,128);
+    // Alternating over-under strokes remain visible on the dyed bamboo.
+    for(let y=-8;y<140;y+=4)for(let x=-6;x<390;x+=4){
+      const shift=(y/4%2===0)?0:2,xx=x+shift;
+      line(c,`M${xx-2} ${y-3}l4 6`,red?'#801e20':'#947348',1.25);
+      line(c,`M${xx-1} ${y+2}l3 -4`,red?'#d64229':'#eacf96',1.15);
+    }
+    for(const cx of [64,192,320]){
+      c.save();c.translate(cx,66);c.scale(.90,1);
+      c.font='900 67px "Songti SC","Noto Serif CJK SC",serif';c.textAlign='center';c.textBaseline='middle';
+      c.lineWidth=2.3;c.strokeStyle=red?'#943b1b':'#9f261d';c.strokeText('福',0,0);
+      const foil=c.createLinearGradient(-25,-23,27,26);
+      const stops=red?['#fff0a0','#ebac3e','#ffe787','#c77727']:['#a11e1d','#bf3022','#af211e','#96201d'];
+      stops.forEach((color,i)=>foil.addColorStop(i/3,color));c.fillStyle=foil;c.fillText('福',0,0);c.restore();
+    }
+    for(const y of [8,120]){
+      c.fillStyle='#92392a';c.fillRect(0,y-3,384,6);
+      for(let x=0;x<384;x+=8)line(c,`M${x} ${y+2}l5 -4`,'#ebbe64',1.5);
+    }
+    for(let i=0;i<500;i++){c.fillStyle='#ffe7a127';c.fillRect(r()*384,r()*128,1.6,.4)}
+  },red?18:24);
 }
-function lantern(){
+const lanternProfile=[[.135,0],[.19,.035],[.235,.13],[.252,.24],[.247,.33],[.222,.42],[.176,.47],[.143,.485]];
+const lanternShell=new T.LatheGeometry(lanternProfile.map(([r,y])=>new T.Vector2(r,y)),24,Math.PI);
+function lantern(red){
   const group=new T.Group();
   bar(group,[0,0,0],[0,2.22,0],.028,'#73573d');
-  bar(group,[-.04,2.18,0],[.48,2.23,0],.026,'#946d48');
-  bar(group,[.1,2.17,0],[0,1.98,0],.016,'#946d48');
-  const l=card(lanternPaper(),.48,.62,.026);l.position.set(.36,1.62,0);group.add(l);return group;
+  bar(group,[-.04,2.18,0],[.57,2.23,0],.026,'#946d48');
+  bar(group,[.15,2.19,0],[0,1.98,0],.016,'#946d48');
+  const shade=hangingFuLantern(red);shade.position.set(.42,1.58,0);group.add(shade);
+  return group;
+}
+export function hangingFuLantern(red,forShop=false){
+  const group=new T.Group(),x=0,base=0;
+  const shell=new T.Mesh(lanternShell,lanternPaper(red));shell.position.set(x,base,0);
+  if(forShop){
+    shell.material=shell.material.clone();
+    Object.assign(shell.material.userData,{lampColor:0xffb477,lampPower:3.0});
+  }else shell.material.userData.lampColor=0xff9647;shell.material.emissiveMap=shell.material.map;
+  shell.castShadow=shell.receiveShadow=true;group.add(shell);
+  // A dark aperture under the bamboo lip keeps the top readable from the street camera.
+  for(const [y,r,color] of [[0,.14,'#9d582b'],[.482,.147,'#d6a252']]){
+    bar(group,[x,base+y-.009,0],[x,base+y+.007,0],r,color,24);
+  }
+  bar(group,[x,base+.49,0],[x,base+.492,0],.12,'#663c25',24);
+  for(const sign of [-1,1])bar(group,[x+sign*.12,base+.492,0],[x,.63,0],.009,'#ac7734');
+  bar(group,[x,base,0],[x,base-.08,0],.011,'#995426');
+  bar(group,[x,base-.055,0],[x,base-.11,0],.032,'#e2a03a',8);
+  for(let k=-2;k<=2;k++)bar(group,[x+k*.008,base-.105,0],[x+k*.015,base-.225+.009*Math.abs(k),0],.008,'#ad3222');
+  return group;
 }
 function box(g,x,y,z,sx,sy,sz,col) {
   const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),solid(col));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;
@@ -236,5 +293,36 @@ function stall(seed) {
 }
 export function prop(kind,seed=0){
   const n=Math.abs(Math.floor(seed));
-  return kind==='tree'?tree(n):kind==='lantern'?lantern():stall(n);
+  return kind==='tree'?tree(n):kind==='lantern'?lantern(![1,4,5].includes(n%8)):stall(n);
+}
+
+// Distinct printed silhouettes for river willows, bamboo clumps and fruit trees.
+export function villageTree(kind,seed){
+ if(kind==='shade')return tree(seed);
+ const mat=texture('grove:'+kind+seed%3,148,180,(c,r)=>{
+  if(kind==='willow'){
+   line(c,'M76 176Q69 132 81 88Q64 55 35 49 M80 99Q94 62 123 46','#836b4c',6);
+   for(let j=0;j<34;j++){
+    const x=12+j*3.65,top=24+38*Math.pow(Math.abs(x-77)/68,1.7)+r()*11,end=top+34+r()*53;
+    const d=(x-74)*.17;line(c,'M78 70Q'+x+' '+(top-22)+' '+x+' '+top+'q'+d+' 22 '+(d-2)+' '+(end-top),'#71835d',1.6);
+    for(let y=top;y<end;y+=6){const lx=x+d*(y-top)/(end-top);fill(c,'M'+lx+' '+y+'q-7 3-7 11 6-4 7-11Z',['#84975f','#62835d','#a2ae73'][j%3])}
+   }
+  }else if(kind==='bamboo'){
+   for(let j=0;j<7;j++){
+    const x=16+j*17,h=9+r()*47,base=69+(j-3)*3;
+    line(c,'M'+base+' 176Q'+x+' 76 '+x+' '+h,'#738159',2.7);
+    for(let k=1;k<9;k++){const f=k/10,y=176+(h-176)*f,bx=base+(x-base)*f,side=(k+j)%2?1:-1;
+     line(c,'M'+bx+' '+y+'l'+(side*15)+' -8','#7c8359',1);for(let l=0;l<3;l++){const xx=bx+side*l*5;fill(c,'M'+xx+' '+(y-l*2)+'q'+side*10+' -14 '+side*18+' -15q'+(-side*7)+' 12 '+(-side*18)+' 15Z',['#53785a','#8b9b68','#6f8b64'][k%3])}}
+   }
+  }else{
+   line(c,'M75 178l-1-67m0 27-34-39m33 27 34-40','#83654c',6);
+   for(let j=0;j<26;j++){const a=j*2.4,rr=Math.sqrt(j/26),x=74+43*rr*Math.cos(a),y=77+40*rr*Math.sin(a);
+    oval(c,x,y,24,19,['#708355','#596f53','#83935b'][j%3]);for(let k=0;k<5;k++)line(c,'M'+(x+r()*22-11)+' '+(y+r()*18-9)+'l5 -2','#a6a268',1.1)}
+   for(let j=0;j<18;j++){const a=j*2.4,rr=Math.sqrt((j+1)/18),x=74+52*rr*Math.cos(a),y=81+39*rr*Math.sin(a);
+    oval(c,x,y,3.8,4.1,'#c67c37');oval(c,x-1,y-1,1.5,1.5,'#ecc06b')}
+  }
+ },seed+154);
+ const group=new T.Group(),height=kind==='bamboo'?2.4:2.8;
+ for(const a of [-.58,.36]){const crown=card(mat,height*.82,height,.095);crown.rotation.y=a;group.add(crown)}
+ return group;
 }

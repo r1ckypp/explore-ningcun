@@ -1,0 +1,25 @@
+#paths{position:absolute;left:-5000px;pointer-events:none}#pad{display:none;touch-action:none;user-select:none}
+@media(pointer:coarse){#pad{display:block;position:absolute;bottom:68px;left:12px;width:68px;height:68px;text-align:center;padding:10px;border-radius:50%;border:1px solid #e4d1a4;background:#4a3c2bbf;color:#faeacc}}
+.performing #pad,.inspecting #pad,.talking #pad{display:none}
+#fair-menu,#market-game{background:#f2e7cf;color:#493728;border:1px solid #a68e6d;border-radius:5px;max-height:85dvh;overflow-y:auto;padding:20px}
+#fair-menu{width:min(420px,94vw)}#fair-menu h3{margin:1em 0 .5em}#stamps{font-size:13px}#fair-menu .options{display:flex;gap:7px;flex-wrap:wrap}
+#market-game{width:min(800px,96vw)}#market-game .activity{margin:0;padding:12px 0}
+nav{z-index:3}#craft-menu>div{width:150px}#villager-labels{z-index:1}#craft-caption,#dragon-panel{z-index:3}
+@media(max-width:760px){nav{top:12px;right:9px;max-width:58vw;flex-wrap:wrap;justify-content:flex-end}nav button,#craft-menu summary{font-size:12px;padding:6px 8px}#hint{display:none}}
+
+#fold-range,#fold-limit{width:100%;margin:0;height:26px;cursor:pointer}#replay-fold{margin-top:12px}#settings{max-height:90svh;overflow:auto}
+
+#fair-menu [data-game] small{display:block;font-size:11px;letter-spacing:.04em;margin-bottom:3px;color:#ead5aa}
+
+.village-tools{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;z-index:2}
+.village-tools button:is(#sound-control,#open-bag,#open-settings){position:static;padding:7px 10px;font-size:13px}
+#settings{inset:auto max(16px,env(safe-area-inset-right)) calc(62px + env(safe-area-inset-bottom)) auto;max-height:calc(100dvh - 84px)}
+#about{width:min(420px,90vw);max-height:85dvh;overflow:auto;padding:22px;background:#f4e7cc;color:#503926;border:1px solid #a88960;border-radius:5px}
+#about::backdrop{background:#32291f55}
+#about h3{margin:1em 0 .3em;font-size:16px}
+#about p{margin:.5em 0;line-height:1.7}
+#about .byline{border-bottom:1px solid #cdb791;padding-bottom:.8em}
+#about .byline strong{margin-left:.5em}
+#about .reference-links{display:flex;gap:16px}
+#about a{color:#813f2c}
+@media(max-width:650px){.village-tools{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom))}nav{justify-content:flex-end}#craft-menu>div{max-height:65dvh;overflow:auto}.performing .village-tools,.inspecting .village-tools{bottom:auto;top:62px}}

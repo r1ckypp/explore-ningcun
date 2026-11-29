@@ -3,7 +3,7 @@ import * as T from './three.module.js';
 // Folded paper architecture. Front is +Z, feet rest on y=0.
 const colors = {
   ink:'#443c35', wood:'#914b39', post:'#ac4b38', plum:'#733b37', gold:'#dfb76c',
-  clay:'#cd8056', coral:'#cb5c43', wall:'#e6cc9d', ivory:'#f1dfb9', stone:'#b4aa90',
+  clay:'#cd8056', lanternSkin:'#cb5c43', windowPaper:'#733b37', coral:'#cb5c43', wall:'#e6cc9d', ivory:'#f1dfb9', stone:'#b4aa90',
   tile:'#516b66', deep:'#354e4e', rim:'#829286', light:'#9caa94', jade:'#67877b',
 };
 const materials=new Map(), originals=new Map(), boxShape=new T.BoxGeometry(1,1,1);
@@ -28,7 +28,9 @@ function paperGrain() {
 }
 function mat(key){
   if(!materials.has(key)) materials.set(key,new T.MeshStandardMaterial({color:colors[key]||key,map:paperGrain(),roughness:1,side:T.DoubleSide,flatShading:true}));
-  return materials.get(key);
+  const material=materials.get(key);
+  if(key==='lanternSkin'||key==='windowPaper')material.userData.lampColor=key==='windowPaper'?0xe49b50:0xff9b39;
+  return material;
 }
 function part(g,geo,key,x=0,y=0,z=0){
   const m=new T.Mesh(geo,typeof key==='string'?mat(key):key); m.position.set(x,y,z);g.add(m);return m;
@@ -99,7 +101,7 @@ function plinth(g,w,d){
 }
 function panels(g,x,y,z,w,h){
   box(g,x,y,z,w,h,.06,'wood');
-  box(g,x,y+.1*h,z+.046,w*.83,h*.59,.035,'plum');
+  box(g,x,y+.1*h,z+.046,w*.83,h*.59,.035,'windowPaper');
   for(let i=-1;i<=1;i++)box(g,x+i*w*.23,y+.1*h,z+.078,.023,h*.57,.025,'gold');
   for(const q of [-.09,.13,.32])box(g,x,y+h*q,z+.078,w*.83,.022,.025,'gold');
   box(g,x,y-h*.32,z+.053,w*.71,h*.17,.045,'clay');
@@ -113,7 +115,7 @@ function post(g,x,z,top,base=.19){
 }
 function lantern(g,x,y,z,s){
   line(g,[x,y,z],[x,y-.12*s,z],.023*s,'ink');
-  const m=part(g,new T.SphereGeometry(1,8,4),'coral',x,y-.29*s,z);
+  const m=part(g,new T.SphereGeometry(1,8,4),'lanternSkin',x,y-.29*s,z);
   m.scale.set(.16*s,.19*s,.16*s);
   for(const q of [-.13,-.45])box(g,x,y+q*s,z,.17*s,.04*s,.14*s,'gold');
   line(g,[x,y-.47*s,z],[x,y-.6*s,z],.036*s,'gold');

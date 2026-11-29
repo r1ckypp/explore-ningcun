@@ -18,7 +18,9 @@ export function navigatorFor(blocks) {
       if(score(best)===0)break;
       for(const [dx,dz] of dirs){
         const next=[p[0]+dx,p[1]+dz],x=next[0]*spacing,z=next[1]*spacing;
-        if(!inside(x,z) || dx&&dz&&(!inside(x,p[1]*spacing)||!inside(p[0]*spacing,z)))continue;
+        // Some lantern posts fit between two cell centres. Test the actual edge as well.
+        const midX=(p[0]*spacing+x)/2,midZ=(p[1]*spacing+z)/2;
+        if(!inside(midX,midZ)||!inside(x,z) || dx&&dz&&(!inside(x,p[1]*spacing)||!inside(p[0]*spacing,z)))continue;
         const k=key(next),ng=g+Math.hypot(dx,dz);
         if(ng>=(cost.get(k)??Infinity))continue;
         cost.set(k,ng);prev.set(k,p);open.push({p:next,g:ng,f:ng+score(next)});

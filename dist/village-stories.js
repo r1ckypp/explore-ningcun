@@ -1,0 +1,40 @@
+// The first matching entry opens the conversation. Set prompt:false on repeat greetings.
+export const villagers=[
+ {
+  id:'bearer',inParade:true,name:'龙队阿姐',location:'庙门旁',at:[-2.3,-2.65],height:1.35,art:'./villagers/lantern-bearer.svg',
+  entries:[{when:['dragon.finished','bearer.promise'],node:'report'},{when:['dragon.finished'],node:'after'},{when:['bearer.promise'],node:'waiting',prompt:false},{node:'hello'}],
+  nodes:{
+   hello:{line:'你看我比划半天，是不是以为我在量杆子？我量的是我跟前头那节该隔多远。',choices:[{say:'站错一点也看得出来？',to:'practice'},{say:'你们排了多久？',to:'spring'}]},
+   spring:{line:'三月就开始凑人了。有天好不容易凑齐，光一个转弯就走了好几趟。走到最后，收杆了，脚还自己往那边拐。',choices:[{say:'那你怎么看练得好不好？',to:'practice'}]},
+   practice:{line:'我举中间这节，只看得见前后两个人。等会儿你站街边，帮我看看，那个字好认吗？',choices:[{say:'好，等散了我来告诉你。',remember:'bearer.promise',to:'waiting'}]},
+   waiting:{gift:'ribbon',line:'那就说好了。我先去跟队。你在外头看，散了咱们还在这儿碰面。'},
+   report:{line:'你回来啦！在外头看着怎么样？',choices:[{when:['dragon.missedTai'],say:'“太”那点儿，我找了第二眼。',to:'dot'},{say:'我们一眼能看见整个字，你在里面真看不见？',to:'inside'}]},
+   after:{line:'刚才你也在街边吧？我就在中间举着呢。你从哪一笔先认出来的？',choices:[{say:'我先看见下面两笔分开了。',to:'inside'}]},
+   dot:{gift:'ribbon',line:'那我下回排练，也要到你站的地方看一遍。平时大家总叫我再往左一点，我还嫌他们啰嗦。'},
+   inside:{gift:'ribbon',line:'我盯着前头那人的肩膀呢，哪有空回头。刚才你们喊出来，我才心里一松：好，摆对了。'}
+  }
+ },
+ {
+  id:'keeper',name:'照片阿婆',location:'照壁西侧',at:[-1.85,5.7],height:.98,art:'./villagers/photo-keeper.svg',
+  entries:[{when:['keeper.patch'],node:'return',prompt:false},{node:'hello'}],
+  nodes:{
+   hello:{line:'你站这儿光线正好，替我瞧瞧，照片洗得清楚吗？',choices:[{say:'照片上是您？',to:'portrait'},{say:'怎么大家都有照片？',to:'names'}]},
+   names:{line:'前些年有人来村里，想给不同姓的人家各拍张照。人住得散，有人从外地赶回来，有人就在家里等。轮到我，我一早就把衣服拿出来了。',choices:[{say:'您选了哪件？',to:'portrait'}]},
+   portrait:{line:'我原想换件新的。孙女说，阿婆，你穿那件去买菜的，我在街那头就认得你。喏，看口袋。',choices:[{say:'照片里也有这块补丁。',remember:'keeper.patch',to:'patch'}]},
+   patch:{gift:'portrait',line:'对呀。别人看见是个补丁，她看见就晓得是我。那我还换什么衣裳。'},
+   return:{gift:'portrait',line:'这回不用把照片拿出来了吧？认得我这只口袋就行。'}
+  }
+ },
+ {
+  id:'filmer',name:'拍灯人',location:'东街口',at:[5.95,4.75],height:1.21,art:'./villagers/dragon-filmer.svg',
+  entries:[{when:['filmer.met','dragon.finished'],node:'after'},{when:['filmer.met'],node:'return',prompt:false},{node:'hello'}],
+  nodes:{
+   hello:{line:'借过，我往后退半步……哎，你不用躲，你站那儿正好。',choices:[{say:'我没挡着龙头吗？',to:'frame'},{say:'你也跟着龙队跑？',to:'road'}]},
+   road:{line:'我从永嘉过来。原先就爱拿手机拍点好玩的，有回拍了家门口的龙灯，人家留言问下回去哪儿看。我倒让他们问上心了。',choices:[{say:'那你今天打算拍哪儿？',to:'frame'}]},
+   frame:{line:'头一回回来翻手机，全是龙眼睛。好看是好看，可那些举灯的人呢？这回我要把人也拍进去。',choices:[{when:['bearer.promise'],say:'中间那节的阿姐也想看全阵。',to:'share',remember:'filmer.met'},{say:'那我站旁边，给你留个全景。',remember:'filmer.met',to:'return'}]},
+   share:{gift:'frame',line:'好，等她收杆，我给她倒回去看。她在阵里站的地方，我给她指。'},
+   return:{gift:'frame',line:'就在这儿。前面看灯，退两步，看见大家怎么把灯举起来。'},
+   after:{gift:'frame',line:'你听，回放里先有个小孩喊出那个字，隔了半拍，大人才跟着喊。我刚刚举着手机，自己也跟着喊了。'}
+  }
+ }
+];

@@ -4,6 +4,23 @@ const WIDTH = 36;
 const DEPTH = 28;
 const SCALE = 72;
 
+const roadRibbons=[
+  [0,2.45,36,1.5,false,0],
+  [-8,-1,25.7,.82,true,.7],
+  [8,-.5,24,.84,true,2],
+  [.1,-3.48,8.7,4.15,true,.7],
+  [-4,6.7,8.4,.74,true,1.6],
+  [-2,6.35,11.4,.58,false,.7],
+  [9,-6.9,12.5,.68,false,1.4],
+];
+// The printed road edges wander by at most .265 from their nominal width.
+export function offRoad(x,z,radius){
+ return roadRibbons.every(([cx,cz,length,width,vertical])=>{
+  const along=vertical?z-cz:x-cx,across=vertical?x-cx:z-cz;
+  return Math.abs(along)>length/2+radius || Math.abs(across)>width+.265+radius;
+ });
+}
+
 function randomSource(seed) {
   return () => {
     seed = (1664525 * seed + 1013904223) >>> 0;
@@ -92,13 +109,7 @@ function drawSheet() {
     ring.forEach(([x,z],i)=>i?roads.lineTo(x,z):roads.moveTo(x,z));
     roads.closePath();
   }
-  ribbon(0,2.45,36,1.5,false,0);
-  ribbon(-8,-1,25.7,.82,true,.7);
-  ribbon(8,-.5,24,.84,true,2);
-  ribbon(.1,-3.48,8.7,4.15,true,.7);
-  ribbon(-4,6.7,8.4,.74,true,1.6);
-  ribbon(-2,6.35,11.4,.58,false,.7);
-  ribbon(9,-6.9,12.5,.68,false,1.4);
+  for(const args of roadRibbons)ribbon(...args);
   ctx.fillStyle='#ccb481';ctx.fill(roads);
   ctx.save();ctx.clip(roads);
   ctx.fillStyle='#dac49c';ctx.fillRect(-18,-14,36,28);
@@ -182,6 +193,15 @@ function drawSheet() {
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle=ctx.createPattern(grain,'repeat');
   ctx.fillRect(0,0,canvas.width,canvas.height);
+  // Feather the printed sheet into the surrounding meadows.
+  ctx.globalCompositeOperation='destination-in';
+  for(const horizontal of [true,false]){
+    const extent=horizontal?canvas.width:canvas.height;
+    const fade=ctx.createLinearGradient(0,0,horizontal?extent:0,horizontal?0:extent);
+    const margin=.75*SCALE/extent;
+    for(const [at,alpha] of [[0,0],[margin,1],[1-margin,1],[1,0]])fade.addColorStop(at,'rgba(0,0,0,'+alpha+')');
+    ctx.fillStyle=fade;ctx.fillRect(0,0,canvas.width,canvas.height);
+  }
   const texture=new T.CanvasTexture(canvas);
   texture.colorSpace=T.SRGBColorSpace;
   texture.anisotropy=4;
@@ -195,7 +215,7 @@ export function groundHeight(x,z) {
 }
 
 // Merge the planar sides of the footbridge into a single dry-ink mesh.
-function footbridge() {
+export function footbridge() {
   const positions=[], colors=[];
   function face(a,b,c,d,hex) {
     const color=new T.Color(hex);
@@ -227,19 +247,7 @@ function footbridge() {
 
 export function ground() {
   const group=new T.Group();
-  const slab=(width,depth,top,thickness,color)=>{
-    const mesh=new T.Mesh(new T.BoxGeometry(width,thickness,depth),new T.MeshLambertMaterial({color}));
-    mesh.position.y=top-thickness/2;
-    mesh.receiveShadow=true;
-    group.add(mesh);
-  };
-  slab(36.16,28.17,-.22,.13,'#805941');
-  slab(36.04,28.06,-.18,.04,'#d3b285');
-  slab(35.98,28,-.15,.03,'#a78d6f');
-  slab(36.03,28.02,-.1,.05,'#ddc698');
-  slab(35.98,27.99,-.082,.02,'#b6a180');
-  slab(36,28,-.003,.081,'#e5d0a5');
-  const plane=new T.Mesh(new T.PlaneGeometry(WIDTH,DEPTH), new T.MeshLambertMaterial({map:drawSheet()}));
+  const plane=new T.Mesh(new T.PlaneGeometry(WIDTH,DEPTH), new T.MeshLambertMaterial({map:drawSheet(),transparent:true,alphaTest:.01}));
   plane.rotation.x=-Math.PI/2;
   plane.receiveShadow=true;
   group.add(plane,footbridge());
