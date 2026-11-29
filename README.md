@@ -53,7 +53,16 @@ ESBUILD="$PWD/node_modules/esbuild/bin/esbuild" python 地图规划/宁村河湾
 
 纸景光影与材质参考了 Shikhar 的 [Papertrails](https://github.com/xikhar/papertrails)。仓库保留了[原型的 MIT 许可声明](地图规划/宁村河湾/立体书/纸材质/LICENSE)和 [three.js 许可声明](dist/three.LICENSE)。
 
-本项目原创代码采用 [MIT 许可证](LICENSE)。作者有权授权的原创非代码资产保留作者权利，仅授权赛事评审与展示，详见[原创资产使用说明](LICENSES/original-assets.txt)。第三方组件与资料照片保留各自的权利与署名。
+| 授权范围 | 适用许可 |
+| --- | --- |
+| 项目原创代码 | MIT |
+| 作者有权授权的原创非代码资产 | 赛事评审与展示授权协议 |
+
+原创美术、音频等非代码资产保留作者权利，具体授权范围见[原创资产使用说明](LICENSES/original-assets.txt)。原创代码的完整许可见 [MIT 许可证](LICENSE)。
+
+## 第三方素材与组件
+
+以下组件与资料照片保留各自的权利与署名。
 
 | 随作品使用的内容 | 来源与使用位置 |
 | --- | --- |
