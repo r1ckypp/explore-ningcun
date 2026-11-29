@@ -4,6 +4,8 @@
 
 游戏以温州宁村为灵感。城镇布局为虚构，故事根据新闻报道改编，人物对话和部分情节经过艺术创作。
 
+[在线试玩《逛宁村》](https://r1ckypp.github.io/explore-ningcun/)
+
 ## 本地试玩
 
 下载或克隆仓库后，用支持 WebGL 2 的浏览器打开 [dist/index.html](dist/index.html)。这个页面已经嵌入运行时、场景素材和音频，可以离线游玩。
