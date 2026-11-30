@@ -1,6 +1,5 @@
 // Original arrangements share a 96 BPM pulse. Starting at the same transport
 // position keeps the outgoing drums and incoming melody together during a fade.
-const tracks=['street','dragon','cut','cloth','theatre','river'];
 const outdoors=id=>id==='street'||id==='river';
 const corners=[
  {x:-2.3,z:-2.65,clip:'street-strings'},
@@ -8,7 +7,7 @@ const corners=[
  {x:-7.2,z:7.1,clip:'street-gong'},
  {x:8,z:2.6,clip:'street-guitar'}
 ];
-export function fairSound(button,asset=path=>path){
+export function fairSound(button,asset=path=>path,audioOutput){
  let riverbank=false;
  let ctx,master,music,ambient,epoch=0,mode='street',muted=false,serial=0;
  let musicStartsAfter=0;
@@ -48,11 +47,11 @@ export function fairSound(button,asset=path=>path){
  function init(){
   if(!ctx){
    const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
-   ctx=new Audio();master=ctx.createGain();master.gain.value=.68;master.connect(ctx.destination);
+   ctx=audioOutput??new Audio();master=ctx.createGain();master.gain.value=.68;master.connect(ctx.destination);
    music=ctx.createGain();music.gain.value=quiet?.23:.61;music.connect(master);
    ambient=ctx.createGain();ambient.gain.value=quiet||!outdoors(mode)?0:1;ambient.connect(master);
    epoch=ctx.currentTime;nextStreet=epoch+3;
-   void mix();for(const id of [...tracks,'step-stone','step-wood'])void load(id).catch(()=>{});
+   void mix();
   }
   if(!document.hidden)void ctx.resume().catch(()=>{});
   paint();

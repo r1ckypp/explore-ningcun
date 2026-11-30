@@ -72,7 +72,7 @@ function imageMat(canvas){
 }
 function plane(parent,mat,x,y,z,w,d){const m=piece(parent,new T.PlaneGeometry(w,d),mat,x,y,z);m.rotation.x=-Math.PI/2;return m}
 
-function buildWorkshop(street,height,blocks){
+function buildWorkshop(street,height){
  const scene=new T.Group();
  scene.position.set(521,height(521,481)+.16,481);scene.scale.setScalar(4);street.add(scene);
  const wood=material('#8e613e'),edge=material('#674c39'),light=material('#bf9968'),ink=material('#335367'),linen=material('#efe1bc');
@@ -89,7 +89,6 @@ function buildWorkshop(street,height,blocks){
  }
  const stations=places.map(([x,z],i)=>{
   const s=new T.Group();s.position.set(x,0,z);scene.add(s);
-  blocks.push([scene.position.x+4*x,scene.position.z+4*z,6,i===2?5:3.5]);
   if(i!==2){
    for(const sx of [-1.24,1.24])for(const sz of [-.65,.65])box(s,wood,sx,.48,sz,.13,.96,.13);
    box(s,edge,0,.8,0,2.7,.23,1.49);box(s,light,0,.99,0,2.92,.14,1.66);
@@ -131,6 +130,15 @@ function buildWorkshop(street,height,blocks){
 }
 
 export function clothGame(dialog,reduced,street,height,blocks,onLeave){
+ for(const [i,[x,z]] of places.entries())blocks.push([521+4*x,481+4*z,6,i===2?5:3.5]);
+ let game;
+ const prepare=()=>game||(game=createClothGame(dialog,reduced,street,height,onLeave));
+ if(typeof NINGCUN_TOUCH==='undefined')return prepare();
+ return {get active(){return dialog.open},open(){prepare().open()},frame(renderer,dt){prepare().frame(renderer,dt)},
+  inReach(x,z){if(Math.abs(x-521)<100&&Math.abs(z-481)<100)prepare();return Math.abs(x-521)<25&&Math.abs(z-481)<19},
+  prepare};
+}
+function createClothGame(dialog,reduced,street,height,onLeave){
  const find=s=>dialog.querySelector(s),floor=find('.work-floor'),grip=find('.work-grip'),hint=find('#cloth-hint');
  const signs=[...dialog.querySelectorAll('.work-stations button')],choices=[...dialog.querySelectorAll('[data-pattern]')];
  const replay=find('#cloth-replay'),lesson=find('.cloth-lesson'),proceed=find('.cloth-continue'),culture=find('.cloth-culture');
@@ -145,13 +153,14 @@ export function clothGame(dialog,reduced,street,height,blocks,onLeave){
  });
  const camera=new T.OrthographicCamera(),ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1,0),0);
  const pos=new T.Vector3(),dest=new T.Vector3(),aim=new T.Vector3(),world=new T.Vector3(),screen=new T.Vector3(),keys=new Set();
- const room=buildWorkshop(street,height,blocks);ground.constant=-room.scene.position.y;
+ const room=buildWorkshop(street,height);ground.constant=-room.scene.position.y;
  for(const choice of choices){
   const preview=room.art[choice.dataset.pattern].wood.map.image;
   preview.setAttribute('aria-hidden','true');
   choice.prepend(preview);
  }
  let phase,pattern,rounds,depth,offset,lift,dipped,drag,walking,near,zoom=1,clock=0,transfer=0,wet=0,flash=0;
+ const stick=typeof NINGCUN_TOUCH==='undefined'?null:NINGCUN_TOUCH.craftStick(floor,()=>lesson.hidden&&!drag&&phase!=='done'&&(grip.hidden||!near),()=>{walking=false});
  function canReveal(){return phase==='dye'&&rounds>0&&!dipped&&depth<.12}
  function refresh(){
   const station=workIndex[phase];near=pos.distanceTo(approach(station))<.52&&!walking;
@@ -175,7 +184,7 @@ export function clothGame(dialog,reduced,street,height,blocks,onLeave){
   if(!grip.hidden){grip.textContent=action[phase];grip.dataset.direction=phase==='align'?'right':phase==='dye'&&!dipped?'down':'up'}
   hint.textContent=phase==='done'?names[pattern]+' · '+['','浅靛','青靛','深靛'][rounds]:
    !near&&phase==='align'?'已取'+names[pattern]+'花板 · 前往夹布案':
-   !near?'前往'+labels[canReveal()?3:station]+' · 点工位牌或地面移动':
+   !near?'前往'+labels[canReveal()?3:station]+(stick?' · 长按空地拖动，或点工位牌':' · 点工位牌或地面移动'):
    ({pick:'点选花板，带到夹布案。',align:'【拖动】按住上板向右拖，让两层木板合齐。',dye:wet>0?'布边正在透气显蓝。':rounds===3?'深靛已成，直接走到揭板台。':rounds&&!dipped?'直接走到揭板台，或向下拖动再染一回。':dipped?'【拖动】向上提板，让布透气。':'【拖动】按住杠杆向下拖，再向上提。',reveal:'【拖动】按住近侧板沿，慢慢向上揭开。'})[phase];
   if(phase==='dye'&&(rounds===3||wet>0))grip.hidden=true;
  }
@@ -229,15 +238,15 @@ export function clothGame(dialog,reduced,street,height,blocks,onLeave){
  function project(el,v){room.scene.localToWorld(screen.copy(v)).project(camera);el.style.left=((screen.x+1)*50)+'%';el.style.top=((1-screen.y)*50)+'%'}
  function frame(renderer,dt){
   const r=room;clock+=dt;
-  const mx=Number(keys.has('arrowright')||keys.has('d'))-Number(keys.has('arrowleft')||keys.has('a'));
-  const mz=Number(keys.has('arrowdown')||keys.has('s'))-Number(keys.has('arrowup')||keys.has('w'));
+  const mx=(stick?.x||0)+Number(keys.has('arrowright')||keys.has('d'))-Number(keys.has('arrowleft')||keys.has('a'));
+  const mz=(stick?.z||0)+Number(keys.has('arrowdown')||keys.has('s'))-Number(keys.has('arrowup')||keys.has('w'));
   const oldX=pos.x,oldZ=pos.z,prevWalk=walking;
-  if(mx||mz){walking=false;const k=dt*4/Math.hypot(mx,mz);pos.x=clamp(pos.x+mx*k,-5,5);pos.z=clamp(pos.z+mz*k,-1.17,1.17)}
+  if(mx||mz){walking=false;const k=dt*4/Math.max(1,Math.hypot(mx,mz));pos.x=clamp(pos.x+mx*k,-5,5);pos.z=clamp(pos.z+mz*k,-1.17,1.17)}
   else if(walking){const d=pos.distanceTo(dest);if(d<=dt*4.6){pos.copy(dest);walking=false}else pos.lerp(dest,dt*4.6/d)}
   const moved=oldX!==pos.x||oldZ!==pos.z;
   if(canReveal()&&!walking&&pos.distanceTo(approach(3))<.52)change('reveal');
   const arrived=pos.distanceTo(approach(workIndex[phase]))<.52&&!walking;
-  if(arrived!==near||prevWalk!==walking)refresh();
+  if(arrived!==near||prevWalk!==walking){refresh();if(!lesson.hidden)stick?.release()}
   if(wet>0){wet=Math.max(0,wet-dt);if(!wet)refresh()}
   if(transfer>0){transfer=Math.max(0,transfer-dt);if(!transfer)refresh()}
   flash=Math.max(0,flash-dt);

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宁村 · 街巷铺地</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2ede2;color:#393a30;font:16px/1.6 system-ui,sans-serif}main{max-width:1320px;margin:auto;padding:clamp(16px,3vw,40px)}header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:1px solid #c9c3b4;margin-bottom:18px;padding-bottom:12px}h1,h2{font-family:"Songti SC","STSong",serif}h1{font-weight:550;font-size:clamp(24px,3vw,38px);margin:0}header span{color:#706d60;font-size:14px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:clamp(18px,3vw,38px)}figure{margin:0}canvas{width:100%;aspect-ratio:3/2;display:block;background:#e2d8c6}figcaption{padding:12px 0;color:#5e5b50}h2{margin:0 0 10px;font-size:19px}nav{display:grid;gap:6px}button{width:100%;text-align:left;font:inherit;border:1px solid #d3ccbd;background:transparent;color:inherit;padding:8px 13px;cursor:pointer;border-radius:4px}button:hover{background:#e7e1d2}button[aria-pressed=true]{background:#404b3e;color:#fff8e6;border-color:#404b3e}nav+h2{margin-top:20px}@media(max-width:740px){.layout{display:flex;flex-direction:column;gap:8px}header{margin-bottom:12px}nav{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main><header><h1>宁村 · 街巷铺地</h1><a href="./西街路面实机预览.html" style="color:#404b3e">进入游戏视角预览 →</a></header><div class="layout"><figure><canvas width="1536" height="1024" aria-label="路面效果预览"></canvas><figcaption aria-live="polite"></figcaption></figure><aside><h2>看路面</h2><nav id="roads" aria-label="路面"></nav><h2>看接缝</h2><nav id="joins" aria-label="接缝"></nav></aside></div></main>
+<script>
+const views=[
+ ['街口全景',[0,0,1536,1024],'顺着主街向里看，石板从整齐的横排变成不规则的拼铺，右侧墙角的小径露出泥土。'],
+ ['主街石板',[110,615,600,400],'主街保留暖灰色的长方石板，长边顺街，前后错缝。'],
+ ['支巷碎石板',[408,52,435,290],'支巷用长短不一的薄石板顺着巷向拼铺，大块之间用小石片补角。'],
+ ['墙角土路',[953,130,330,220],'土路中央踩得平实，靠墙的位置留着细砂、石粒和浅色浮土。'],
+ ['主街进入支巷',[315,270,660,440],'在巷口转向铺几块较大的过门石。靠主街的一边顺着砖缝收齐，另一边用碎石咬合。'],
+ ['碎石退入泥土',[733,184,435,290],'碎石边缘逐块退进土里，有的只露出一角。石缝里的土与小径连成一片。']
+];
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),picture=new Image();
+let selected=0;
+function select(i){
+ selected=i;
+ document.querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+ const [title,box,caption]=views[i];canvas.setAttribute('aria-label',title);document.querySelector('figcaption').textContent=caption;
+ if(picture.naturalWidth)ctx.drawImage(picture,...box,0,0,canvas.width,canvas.height);
+}
+views.forEach(([title],i)=>{const b=document.createElement('button');b.textContent=title;b.onclick=()=>select(i);document.querySelector(i<4?'#roads':'#joins').append(b)});
+picture.onload=()=>select(selected);picture.src='街口铺地效果稿.png';select(0);
+</script></html>

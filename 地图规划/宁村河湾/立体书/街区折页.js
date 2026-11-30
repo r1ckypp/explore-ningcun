@@ -29,8 +29,9 @@ export function paperBuilding(root,eave){
  root.traverse(m=>{
   if(!m.isMesh)return;
   local.multiplyMatrices(inv,m.matrixWorld);
-  m.geometry=paperGeometry(m.geometry,local,eave);m.updateMorphTargets();
-  sets[m.userData.foldStage||0].push(m.morphTargetInfluences);
+  const openGeometry=m.geometry,folding=paperGeometry(openGeometry,local,eave);
+  m.geometry=folding;m.updateMorphTargets();
+  sets[m.userData.foldStage||0].push({mesh:m,openGeometry,folding,weights:m.morphTargetInfluences});
  });
  return value=>{
   for(let i=0;i<sets.length;i++){
@@ -38,7 +39,12 @@ export function paperBuilding(root,eave){
    const a=T.MathUtils.smoothstep(value,start,end)*Math.PI/2;
    const b=T.MathUtils.smoothstep(value,Math.max(start,.28),1)*Math.PI/2;
    const weights=[1-Math.sin(a),Math.cos(a),1-Math.sin(b),Math.cos(b)];
-   for(const pose of sets[i])for(let j=0;j<4;j++)pose[j]=weights[j];
+   // A finished facade has zero hinge displacement. Render its original shared
+   // geometry so opening the map does not upload unused morph targets.
+   for(const part of sets[i]){
+    part.mesh.geometry=value===1?part.openGeometry:part.folding;
+    for(let j=0;j<4;j++)part.weights[j]=weights[j];
+   }
   }
  };
 }

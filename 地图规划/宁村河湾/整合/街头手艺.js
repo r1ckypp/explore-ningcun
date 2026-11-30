@@ -66,8 +66,9 @@ export function streetHandcrafts(dialog,scene,layers,dragon,theatre,blocks,leave
  let stop=0,walking=false,patch=null;
  function walkTo(i){
   stop=i;stage='walk';walking=false;keys.clear();sign.textContent=stationNames[i];visitor.visible=true;
-  panel('前往'+stationNames[i],'点工位牌或地面移动，也可用方向键行走。');floor.focus();
+  panel('前往'+stationNames[i],stick?'长按空地拖动行走，也可以点工位牌。':'点工位牌或地面移动，也可用方向键行走。');floor.focus();
  }
+ const stick=typeof NINGCUN_TOUCH==='undefined'?null:NINGCUN_TOUCH.craftStick(floor,()=>stage==='walk',()=>{walking=false});
  function go(x,z){dest.set(T.MathUtils.clamp(x,-17,2),0,T.MathUtils.clamp(z,2.8,10));walking=true;floor.focus()}
  sign.onclick=()=>go(stations[stop][0],stations[stop][1]+3);
  floor.onpointerdown=e=>{
@@ -82,13 +83,13 @@ export function streetHandcrafts(dialog,scene,layers,dragon,theatre,blocks,leave
  function carried(){sheet.rotation.set(-.25,0,.08);sheet.position.copy(visitor.position);sheet.position.x+=1.6;sheet.position.y+=1.3;sheet.scale.setScalar(1.8)}
  function walkFrame(dt){
   const p=visitor.position;
-  const dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
-  const dz=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
-  if(dx||dz){walking=false;const k=dt*8/Math.hypot(dx,dz);p.x=T.MathUtils.clamp(p.x+dx*k,-17,2);p.z=T.MathUtils.clamp(p.z+dz*k,2.8,10)}
+  const dx=(stick?.x||0)+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
+  const dz=(stick?.z||0)+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
+  if(dx||dz){walking=false;const k=dt*8/Math.max(1,Math.hypot(dx,dz));p.x=T.MathUtils.clamp(p.x+dx*k,-17,2);p.z=T.MathUtils.clamp(p.z+dz*k,2.8,10)}
   else if(walking){const d=p.distanceTo(dest);if(d<=dt*8){p.copy(dest);walking=false}else p.lerp(dest,dt*8/d)}
   if(stop>0)carried();
   const [x,z]=stations[stop];if(Math.hypot(p.x-x,p.z-z-3)>.92)return;
-  walking=false;keys.clear();visitor.visible=false;
+  stick?.release();walking=false;keys.clear();visitor.visible=false;
   if(stop===0){
    stage='pick';panel('选一道龙鳞纹样','左边是柳叶鳞，右边是月牙鳞。拿一张到刻纸案。',patterns.map((name,i)=>[name,()=>{pattern=i;sheet.visible=true;drawPaper();walkTo(1)}]));
   }else if(stop===1){

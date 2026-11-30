@@ -120,8 +120,10 @@ function walkingPath(start,end){
 
 const scene=new T.Scene();
 scene.background=new T.Color(0xada078);
+const mobileControls=typeof NINGCUN_TOUCH==='undefined'?null:NINGCUN_TOUCH;
+const renderQuality=mobileControls?'low':'high';
 const renderer=new T.WebGLRenderer({antialias:true,canvas:$('world')});
-renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));
+renderer.setPixelRatio(Math.min(mobileControls?1:1.5,devicePixelRatio));
 const unit=8, camera=new T.PerspectiveCamera(27,1,.15*unit,8000);
 const sky=new T.HemisphereLight(0xffeed7,0xc4a78a,1.48);scene.add(sky);
 const sun=new T.DirectionalLight(0xffe2bf,2.1);
@@ -133,7 +135,7 @@ sun.position.set(335,390,572);sun.target.position.set(463,0,414);scene.add(sun,s
  sun.castShadow=true;sun.shadow.bias=-.0004;sun.shadow.normalBias=.1;
 const fillLight=new T.DirectionalLight(0xc9def1,.5);
 fillLight.position.set(5,6,-4);scene.add(fillLight);
-const target=new T.WebGLRenderTarget(1,1,{samples:2});
+const target=new T.WebGLRenderTarget(1,1,{samples:mobileControls?0:2});
 target.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
 const postScene=new T.Scene(),postCamera=new T.Camera();
 const horizonUniforms={panorama:{value:null},daylight:{value:1},scenicSlope:{value:0},unproject:{value:new T.Matrix4()},eye:{value:new T.Vector3()}};
@@ -174,7 +176,17 @@ void main(){
 }`});
 postScene.add(new T.Mesh(new T.PlaneGeometry(2,2),post));
 async function start(){
- const horizon=await new T.TextureLoader().loadAsync(horizonUrl);horizon.colorSpace=T.SRGBColorSpace;horizon.anisotropy=renderer.capabilities.getMaxAnisotropy();post.uniforms.panorama.value=horizon;
+ const horizonLoad=new T.TextureLoader().loadAsync(horizonUrl);
+ // Open the output device during load; playback still starts on a user gesture.
+ let audioOutput;
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(Audio&&localStorage.getItem('ningcun-sound')!=='off'){
+   audioOutput=new Audio();
+   if(audioOutput.state==='running')void audioOutput.suspend().catch(()=>{});
+  }
+ }catch{} // Some WebViews only allow creation inside the gesture itself.
+ const horizon=await horizonLoad;horizon.colorSpace=T.SRGBColorSpace;horizon.anisotropy=renderer.capabilities.getMaxAnisotropy();post.uniforms.panorama.value=horizon;
  // Lay the original folded stone bridge along the new east-west crossing.
  const originalBridge=footbridge(), deck=originalBridge.geometry;
  const deckVerts=deck.attributes.position;
@@ -188,7 +200,7 @@ async function start(){
  stoneCrossing(scene,river,blocks);
  const updateWildlife=bridgeWildlife(scene,river);
  const ground=landscapeGeometry(height);
- const terrain=new T.Mesh(ground,await groundMaterial(renderer,ground,svg,dock,unit,horizon.image));
+ const terrain=new T.Mesh(ground,await groundMaterial(renderer,ground,svg,dock,unit,horizon.image,mobileControls?1:2));
  const updateWater=riverReflection(renderer,scene,camera,terrain);
  terrain.receiveShadow=true;scene.add(terrain,ridges.build(height,river,blocks));
  const updateCrops=plantFields(scene,svg,height);
@@ -208,12 +220,12 @@ async function start(){
  let rig,photography;
  if(daylightStudy){
   const lights=new T.Group();lights.scale.setScalar(unit);scene.add(lights);
-  rig=createLights({scene:lights,unit});
+  rig=createLights({scene:lights,unit,quality:renderQuality});
   for(const light of [sky,sun,fillLight])light.visible=false;
   for(const light of [rig.hemi,rig.key,rig.fill,rig.lantern])light.layers.enable(1);
-  if(!patchShadowChunk(QUALITY.high))throw new Error('街景软阴影着色器不兼容');
+  if(!patchShadowChunk(QUALITY[renderQuality]))throw new Error('街景软阴影着色器不兼容');
   renderer.shadowMap.type=T.BasicShadowMap;
-  photography=createPost({renderer,scene,camera,measurementCamera:measureCamera,streetStudy,horizonUniforms});
+  photography=createPost({renderer,scene,camera,measurementCamera:measureCamera,streetStudy,horizonUniforms,quality:renderQuality});
  }
  const serviceDrop=await dressRiverfront(scene,southRiver,height,blocks,scenery);
  const bankRows=[
@@ -273,9 +285,9 @@ async function start(){
  $('replay-fold').onclick=()=>{folding.reset();$('settings').close()};
 
  let shopPause=0;
- const keys=new Set();function reset(){cameraPitch=42;x=daylightStudy?352:340;z=daylightStudy?457:454;shopPause=0;folding.reset();focus.set(x,height(x,z),z-1.85*unit);distance=27.5*unit;travelling=false;goals=[];overview=false;dist=0;keys.clear();refresh()}
- function refresh(){resize();$('map').textContent=overview?'回到人物':'全图'}
- reset();$('reset').onclick=reset;$('map').onclick=()=>{overview=!overview;refresh()};
+ const keys=new Set();function reset(){cameraPitch=42;x=villageLook?340:daylightStudy?352:340;z=villageLook?468:daylightStudy?457:454;shopPause=0;folding.reset();focus.set(x,height(x,z),z-1.85*unit);distance=27.5*unit;travelling=false;goals=[];overview=false;dist=0;keys.clear();refresh()}
+ function refresh(){resize();$('map').textContent=overview?'回到人物':'全图';$('map').classList.toggle('return-view',overview)}
+ reset();$('reset').onclick=reset;$('map').onclick=()=>{overview=!overview;refresh();if(overview)game.startMapGuide()};
  const visit=document.createElement('button');visit.textContent='去小宅巷口';visit.id='visit-court';$('reset').after(visit);
  visit.onclick=()=>{
   overview=false;
@@ -316,15 +328,22 @@ async function start(){
  const soupSteam=[];scene.traverse(o=>{if(o.userData.steamPhase!==undefined)soupSteam.push(o)});
  const updateShopLights=shopIllumination(scene,terrain);
  const updatePaperShadow=await mountPaperShop(shopSight.root,renderer,rig?.key??sun,unit,villageLook?scene.children:streetStudy?streetShops:[]);
- const game=await villagePlay({scene,sky,sun,fill:fillLight,life,avatar,reduced,height,blocks,
-  stop(){goals=[];keys.clear();joyX=joyY=0;overview=false;refresh()},
+ let releaseStick=()=>{};
+ const game=await villagePlay({audioOutput,scene,sky,sun,fill:fillLight,life,avatar,reduced,height,blocks,
+  stop(){releaseStick();goals=[];keys.clear();joyX=joyY=0;overview=false;refresh()},
   onLight(daylight){squareDaylight=daylight;squareLighting(daylight,true);streetLighting(daylight);post.uniforms.daylight.value=daylight;renderer.shadowMap.needsUpdate=true},
+  showMap(replay=false){overview=true;refresh();game.startMapGuide(replay)},
   goTo(point){goals=walkingPath([x,z],point);return goals.length>0}
  });
 
  $('status').textContent='';
  document.querySelector('nav').addEventListener('click',e=>{if(e.target.closest('button')){game.cancelApproach();$('craft-menu').open=false}});
- onkeydown=e=>{if(game.locked)return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','s','a','d','W','S','A','D'].includes(e.key)){e.preventDefault();game.cancelApproach();keys.add(e.key.toLowerCase());goals=[];refresh()}};
+ onkeydown=e=>{if(game.locked)return;
+  if(e.key==='Escape'&&overview&&!e.repeat&&!e.defaultPrevented){
+   if($('craft-menu').open){$('craft-menu').open=false;return}
+   e.preventDefault();$('map').click();$('map').focus();return;
+  }
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','s','a','d','W','S','A','D'].includes(e.key)){e.preventDefault();game.cancelApproach();keys.add(e.key.toLowerCase());goals=[];refresh()}};
  onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>{keys.clear();joyX=joyY=0};
  const ray=new T.Raycaster(),surfaces=[originalBridge,terrain,...stairs];
  $('world').onpointerdown=e=>{
@@ -345,7 +364,15 @@ async function start(){
  };
  const pad=$('pad');function stick(e){const b=pad.getBoundingClientRect(),a=e.clientX-b.left-b.width/2,c=e.clientY-b.top-b.height/2,k=Math.max(25,Math.hypot(a,c));joyX=a/k;joyY=-c/k}
  pad.onpointerdown=e=>{if(game.locked)return;game.cancelApproach();goals=[];refresh();pad.setPointerCapture(e.pointerId);stick(e)};pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))stick(e)};pad.onpointerup=pad.onpointercancel=()=>{joyX=joyY=0};
- let foldShadowDirty=false,lastFoldShadow=-Infinity;
+ if(mobileControls){
+  $('world').onpointerdown=null;
+  releaseStick=mobileControls.bindStick($('world'),()=>{
+   if(game.locked)return false;
+   game.cancelApproach();goals=[];keys.clear();overview=false;refresh();return true;
+  },(right,forward)=>{joyX=right;joyY=forward});
+ }
+ let foldShadowDirty=false,lastFoldShadow=-Infinity,lastOverviewShadow=-Infinity;
+ let firstMapReady=false,firstPullback=0;
  function frame(now){
   const dt=Math.max(0,Math.min(.075,(now-last)/1000));last=now;
   const activity=game.handcraft.active?game.handcraft:game.bamboo.active?game.bamboo:game.workshop;
@@ -375,7 +402,11 @@ async function start(){
   avatar.rotation.z=walking?Math.sin(phase)*.04:0;shade.position.set(x+.65,y+.14,z+.35);
   const exhibit=game.view;
   if(exhibit)desired.copy(exhibit.at);else if(overview)desired.set(453,0,260);else desired.set(x,y,z-1.15*unit);
-  const blend=1-Math.exp(-dt*2.3);if(exhibit)focus.copy(desired);else focus.lerp(desired,blend);
+  // Open the first view gradually so newly visible geometry uploads across frames.
+  const firstMap=overview&&!exhibit&&!firstMapReady;
+  if(firstMap)firstPullback+=dt;else firstPullback=0;
+  const reveal=firstMap ? .16+.84*T.MathUtils.smoothstep(firstPullback,0,.6) : 1;
+  const blend=1-Math.exp(-dt*2.3*reveal);if(exhibit)focus.copy(desired);else focus.lerp(desired,blend);
   const wanted=overview?Math.max(790,1830/camera.aspect):(travelling?16.4:27.5)*unit*Math.max(1,Math.min(1.5,1.22/camera.aspect));
   if(exhibit)distance=exhibit.distance*Math.max(1,1.42/camera.aspect);else distance+=(wanted-distance)*blend;
   const laneView=1-T.MathUtils.smoothstep(Math.hypot(focus.x-courtVisit[0],focus.z+1.15*unit-courtVisit[1]),3,13);
@@ -442,9 +473,22 @@ async function start(){
   const reach=distance*Math.max(1,camera.aspect)*.34;
   const seeWater=overview||Math.abs(focus.x-river(focus.z))<reach+22||Math.abs(focus.z-southRiver(focus.x))<reach+12||focus.x>river(focus.z);
   updateWildlife(reduced?0:now*.001,overview||Math.hypot(focus.x-610,focus.z-437)<reach+68);
-  updateWater(now,focus.x>coast(focus.z)?-2.8:-2,seeWater,reduced,squareDaylight);
+  const mirrorGain=firstMap?T.MathUtils.smoothstep(firstPullback,.65,1):1;
+  if(firstMap&&mirrorGain===1)firstMapReady=true;
+  updateWater(now,focus.x>coast(focus.z)?-2.8:-2,seeWater,reduced,squareDaylight,overview&&!exhibit,mirrorGain);
   $('distance').textContent=Math.round(dist)+' 米';
-  if(daylightStudy){renderer.shadowMap.needsUpdate=true;photography.render(dt)}
+  if(daylightStudy){
+   if(!overview||exhibit){
+    renderer.shadowMap.needsUpdate=true;
+    lastOverviewShadow=-Infinity;
+   }else{
+    // Keep moving shadows current during the pullback, then reuse them between distant frames.
+    const interval=Math.abs(distance-wanted)>wanted*.02?120:500;
+    if(now-lastOverviewShadow>=interval)renderer.shadowMap.needsUpdate=true;
+    if(renderer.shadowMap.needsUpdate)lastOverviewShadow=now;
+   }
+   photography.render(dt);
+  }
   else {renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(postScene,postCamera)}
   requestAnimationFrame(frame)
  }

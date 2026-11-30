@@ -9,7 +9,7 @@ export function storyMemory(){
  };
 }
 
-export function villageDialogue(dialog,memory,onClose,giveItem){
+export function villageDialogue(dialog,memory,onClose,giveItem,onDirections){
  const title=dialog.querySelector('h2'),portrait=dialog.querySelector('img'),line=dialog.querySelector('.spoken'),options=dialog.querySelector('.replies');
  let speaker=null,entry=null;
  const currentEntry=character=>character.entries.find(candidate=>memory.matches(candidate.when));
@@ -25,6 +25,10 @@ export function villageDialogue(dialog,memory,onClose,giveItem){
    button.onclick=()=>{memory.remember(choice.remember);show(choice.to)};options.append(button);
   }
   if(!options.childElementCount)memory.remember(readFlag(speaker,entry));
+  if(node.directions&&onDirections){
+   const button=document.createElement('button');button.textContent='指指庙前广场';
+   button.onclick=()=>{dialog.close();onDirections()};options.append(button);
+  }
   (options.firstElementChild??dialog.querySelector('.goodbye')).focus();
  }
  dialog.querySelector('.goodbye').onclick=()=>dialog.close();

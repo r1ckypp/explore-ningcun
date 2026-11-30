@@ -97,19 +97,31 @@ function wallSheet(parent,outline,holes,material){
  for(let i=0;i<pos.count;i++)uv.setXY(i,(pos.getX(i)-min.x)/(max.x-min.x),(pos.getY(i)-min.y)/(max.y-min.y));
  return solid(parent,geo,material,0,0,0);
 }
+// All pieces in a frame move on the same paper hinge and share a material.
+const frameBox=new T.BoxGeometry(1,1,1);
+function framePieces(parent,material,pieces){
+ const mesh=new T.InstancedMesh(frameBox,material,pieces.length),matrix=new T.Matrix4();
+ pieces.forEach(([x,y,z,w,h,d],i)=>mesh.setMatrixAt(i,matrix.makeScale(w,h,d).setPosition(x,y,z)));
+ mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);
+}
 function opening(m,wall,o){
  const {x,y,w,h,type}=o;const door=type==='door';
  const jamb=door?stone:deepWood,trim=door?.049:.026;
- for(const s of [-1,1])block(wall,x+s*(w+trim)/2,y+h/2,.009,trim,h+.025,.030,jamb);
- block(wall,x,y+h+.016,.010,w+trim*2,.038,.034,jamb);
+ framePieces(wall,jamb,[
+  [x-(w+trim)/2,y+h/2,.009,trim,h+.025,.030],
+  [x+(w+trim)/2,y+h/2,.009,trim,h+.025,.030],
+  [x,y+h+.016,.010,w+trim*2,.038,.034]
+ ]);
  block(wall,x,y-.012,.013,w+trim*2,.030,.041,stone);
  for(const s of [-1,1]){
   const leaf=hinge(m,wall,x+s*w/2,y,.012,door?'门扇':'窗扇');
   const mid=-s*w/4,bw=w/2-.005;
   block(leaf,mid,h/2,0,bw,h,.012,door?planks:(m.litPane??windowPaper));
   if(!door){
-   for(const u of [-.42,0,.42])block(leaf,mid+bw*u,h/2,.008,.013,h,.010,deepWood);
-   for(const v of [.07,.32,.71,.94])block(leaf,mid,h*v,.009,bw,.015,.012,deepWood);
+   framePieces(leaf,deepWood,[
+    ...[-.42,0,.42].map(u=>[mid+bw*u,h/2,.008,.013,h,.010]),
+    ...[.07,.32,.71,.94].map(v=>[mid,h*v,.009,bw,.015,.012])
+   ]);
   }else block(leaf,mid-s*bw*.31,h*.48,.013,.021,.041,.016,woodLight);
   axis(m,leaf,[0,0,0],[0,h,0]);
   m.moves.push(p=>{leaf.rotation.y=s*(door?.52:1.44)*pulse(p,door?.57:.47,door?.76:.66,door?.97:.91)});

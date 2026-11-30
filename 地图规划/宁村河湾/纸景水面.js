@@ -65,10 +65,30 @@ export function riverReflection(renderer,scene,camera,terrain){
  const target=new T.WebGLRenderTarget(1,1,{type:renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType});
  const mirror=new T.PerspectiveCamera(),up=new T.Vector3(),forward=new T.Vector3();
  const clip=new T.Plane(),plane4=new T.Vector4(),corner=new T.Vector4(),savedColor=new T.Color();
- const size=new T.Vector2();let last=-Infinity;
- return function update(now,level,visible,reduced,day){
+ const size=new T.Vector2(),bounds=new T.Sphere(),omitted=[];
+ let last=-Infinity,fadeIn=false;
+ // Only the low-resolution reflection drops details that cover a few texels.
+ function omitFineDetails(){
+  const focalPixels=target.height*mirror.projectionMatrix.elements[5]*.5;
+  scene.traverseVisible(mesh=>{
+   if(!mesh.isMesh||mesh.children.length||mesh.isSkinnedMesh||!mesh.frustumCulled)return;
+   const owner=mesh.isInstancedMesh?mesh:mesh.geometry;
+   if(!owner.boundingSphere)owner.computeBoundingSphere();
+   bounds.copy(owner.boundingSphere).applyMatrix4(mesh.matrixWorld);
+   bounds.center.applyMatrix4(mirror.matrixWorldInverse);
+   const nearest=-bounds.center.z-bounds.radius;
+   if(nearest>0&&2*bounds.radius*focalPixels<3*nearest){
+    mesh.visible=false;omitted.push(mesh);
+   }
+  });
+ }
+ return function update(now,level,visible,reduced,day,overview=false,gain=1){
   waterUniforms.waterTime.value=reduced?0:now*.001;waterUniforms.waterDay.value=day;
-  waterUniforms.mirrorActive.value=visible?1:0;
+  if(visible&&gain===0){
+   fadeIn=!waterUniforms.riverMirror.value;
+   waterUniforms.mirrorActive.value=fadeIn?0:1;return;
+  }
+  waterUniforms.mirrorActive.value=visible?(fadeIn?gain:1):0;
   if(!visible){waterUniforms.riverMirror.value=null;last=-Infinity;return}
   if(now-last<42)return;
   last=now;renderer.getDrawingBufferSize(size);
@@ -95,8 +115,11 @@ export function riverReflection(renderer,scene,camera,terrain){
    terrain.visible=false;scene.background=null;renderer.setClearColor(0,0);
    waterUniforms.riverMirror.value=null;
    renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;
+   if(overview)omitFineDetails();
    renderer.setRenderTarget(target);renderer.render(scene,mirror);
   }finally{
+   for(const mesh of omitted)mesh.visible=true;
+   omitted.length=0;
    renderer.setRenderTarget(oldTarget);renderer.setClearColor(savedColor,alpha);
    scene.background=background;terrain.visible=shown;
    renderer.shadowMap.autoUpdate=auto;renderer.shadowMap.needsUpdate=pending;

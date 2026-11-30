@@ -90,7 +90,7 @@ export function dragonFair(scene,onEnter,onExit,reduced,onStoryEvent=()=>{},onCu
   });
  }
  function finish(){
-  onCue('done');onStoryEvent('dragon.finished');phase='done';answer.replaceChildren();message.textContent='天下太平 · 龙灯印记';photo.hidden=false;
+  onCue('done');onStoryEvent('dragon.finished');phase='done';answer.replaceChildren();message.textContent='天下太平 · 合影已收入背包';photo.hidden=false;
   try{const key='ningcun-fair-stamps-v2',saved=JSON.parse(localStorage.getItem(key)||'[]');const stamps=new Set(Array.isArray(saved)?saved:[]);stamps.add(0);localStorage.setItem(key,JSON.stringify([...stamps]))}catch{}
   id('replay').focus();
  }

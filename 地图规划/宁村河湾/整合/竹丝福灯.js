@@ -148,12 +148,33 @@ function buildLamp(){
    strip.geometry.setDrawRange(0,Math.floor(segments*progress)*6);
   }
  }
- return {lamp,point:strandPoint,weave,pullTail,finish,pendant,label,sealSpot,reset(pattern){label.visible=false;finish(0,pattern);pendant.visible=false;lamp.rotation.y=0;tail.visible=false;bands.forEach(b=>b.visible=false);panels.forEach(p=>p.material=samples[pattern]);core.material.emissive.setHex(0)},light(){core.material.emissive.setHex(0xffaa44);core.material.emissiveIntensity=.62}};
+ return {lamp,point:strandPoint,weave,pullTail,finish,pendant,label,sealSpot,reset(pattern){label.visible=false;finish(0,pattern);pendant.visible=false;lamp.rotation.y=0;tail.visible=false;bands.forEach(b=>b.visible=false);panels.forEach(p=>p.material=samples[pattern]);core.material.emissive.setHex(0);panels.forEach(p=>p.material.emissive.setHex(0))},light(amount=1){
+  for(const paper of [core,...panels]){
+   paper.material.emissive.setHex(0xffb457);
+   paper.material.emissiveMap=paper.material.map;
+   paper.material.emissiveIntensity=1.5*amount;
+  }
+ }};
 }
-export function bambooGame(dialog,scene,height,blocks,leave,reduced){
+export function carriedLantern(avatar){
+ let model,daylight=1;
+ function equip(pattern){
+  if(!model){
+   model=buildLamp();avatar.add(model.lamp);
+   model.lamp.scale.setScalar(.095);model.lamp.position.set(.23,.23,.12);
+  }
+  model.reset(pattern);model.finish(1,pattern);
+  for(let row=0;row<rows;row++)model.weave(row,end,1);
+  model.label.position.copy(model.sealSpot);model.label.visible=model.pendant.visible=true;
+  model.light(1-daylight);
+ }
+ return {equip,setDaylight(value){daylight=value;model?.light(1-value)}};
+}
+export function bambooGame(dialog,scene,height,blocks,leave,reduced,onComplete){
  const find=s=>dialog.querySelector(s),floor=find('.bamboo-floor'),tip=find('.bamboo-tip'),guide=find('.bamboo-guide'),station=find('.bamboo-station');
+ const exit=find('.bamboo-exit'),exitLabel=exit.textContent;
  const title=find('h3'),hint=find('[role=status]'),next=find('.bamboo-next');
- find('figure img').src=splittingPhoto;
+
  const xs=[courtCenter.x-7,courtCenter.x,courtCenter.x+7],z=performanceCourt.south+8,base=height(xs[1],z),actor=person('visitor',37);
  const stall=new T.Group();scene.add(stall);
  actor.scale.setScalar(4);stall.add(actor);actor.visible=false;
@@ -170,7 +191,11 @@ export function bambooGame(dialog,scene,height,blocks,leave,reduced){
   }
   blocks.push([x,z,3,2]);
  }
- const model=buildLamp(),lamp=model.lamp;stall.add(lamp);
+ let model,lamp;
+ function prepareLamp(){
+  if(model)return;
+  model=buildLamp();lamp=model.lamp;stall.add(lamp);lamp.traverse(o=>o.layers.enable(14));table();
+ }
  stall.traverse(o=>o.layers.enable(14));
  const camera=new T.OrthographicCamera(),ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1,0),-base);
  const keys=new Set(),aim=new T.Vector3(),world=new T.Vector3(),scratch=new T.Vector3(),dest=new T.Vector3();
@@ -178,7 +203,8 @@ export function bambooGame(dialog,scene,height,blocks,leave,reduced){
  let finishTime=0;
  let phase,pattern,row,angle,pull,gate,lift,drag=null,walking=false,bend=0,half=8,pitch=.6,time=0;
  function show(stage,heading,message,action=''){
-  phase=stage;title.textContent=heading;hint.textContent=message;next.textContent=action;next.hidden=!action;
+  exit.textContent=stage==='lit'?'提灯回街上':exitLabel;
+  stick?.release();phase=stage;title.textContent=heading;hint.textContent=message;next.textContent=action;next.hidden=!action;
   find('.bamboo-samples').hidden=stage!=='pick';find('figure').hidden=find('.bamboo-dismiss').hidden=stage!=='lesson';
   tip.hidden=!['thread','tight','hang','seal'].includes(stage);guide.hidden=tip.hidden;station.hidden=!travelling();
   station.textContent=stage==='toBench'?'编灯案':'灯架';
@@ -203,9 +229,10 @@ export function bambooGame(dialog,scene,height,blocks,leave,reduced){
  for(const b of dialog.querySelectorAll('[data-weave]')){
   const key=b.dataset.weave,c=b.querySelector('canvas'),ctx=c.getContext('2d');
   ctx.fillStyle='#ffe2a0';ctx.fillRect(0,0,c.width,c.height);lattice(ctx,0,0,c.width,c.height,key);
-  b.onclick=()=>{pattern=key;model.reset(key);show('toBench',names[key]+' · 去编灯案','点地面、工位牌或用方向键走到案前。');floor.focus()};
+  b.onclick=()=>{pattern=key;model.reset(key);show('toBench',names[key]+' · 去编灯案',stick?'长按空地拖动去案前，也可以点工位牌。':'点地面、工位牌或用方向键走到案前。');floor.focus()};
  }
  next.onclick=()=>{if(phase==='lesson')beginRow();else if(phase==='sealed'){show('toRack','带福灯去灯架','走到右侧灯架，把福灯挂起来。');floor.focus()}else if(phase==='lit'){reset();find('[data-weave]').focus()}};
+ const stick=typeof NINGCUN_TOUCH==='undefined'?null:NINGCUN_TOUCH.craftStick(floor,()=>travelling(),()=>{walking=false});
  function goalIndex(){return phase==='toRack'?2:1}
  function stepTo(x,pz){dest.set(clamp(x,xs[0]-2,xs[2]+2),0,clamp(pz,z+2.8,z+6.8));walking=true;floor.focus()}
  station.onclick=()=>stepTo(xs[goalIndex()],z+3.3);
@@ -215,16 +242,16 @@ export function bambooGame(dialog,scene,height,blocks,leave,reduced){
   if(ray.ray.intersectPlane(ground,world))stepTo(world.x,world.z);
  };
  function moveActor(dt){
-  const dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
-  const dz=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
+  const dx=(stick?.x||0)+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
+  const dz=(stick?.z||0)+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
   const p=actor.position;
-  if(dx||dz){walking=false;const k=dt*8/Math.hypot(dx,dz);p.x=clamp(p.x+k*dx,xs[0]-2,xs[2]+2);p.z=clamp(p.z+k*dz,z+2.8,z+6.8)}
+  if(dx||dz){walking=false;const k=dt*8/Math.max(1,Math.hypot(dx,dz));p.x=clamp(p.x+k*dx,xs[0]-2,xs[2]+2);p.z=clamp(p.z+k*dz,z+2.8,z+6.8)}
   else if(walking){const x=dest.x-p.x,y=dest.z-p.z,d=Math.hypot(x,y);
    if(d<dt*8){p.x=dest.x;p.z=dest.z;walking=false}else{p.x+=x*dt*8/d;p.z+=y*dt*8/d}}
   p.y=height(p.x,p.z)+(!reduced&&(dx||dz||walking)?.14*Math.abs(Math.sin(time*12)):0);
   const idx=goalIndex();if(Math.hypot(xs[idx]-p.x,z+3.3-p.z)>1.15)return;
   walking=false;
-  if(idx===1){table();show('lesson','一根竹丝从哪里来？','匠人将竹材剖成细篾。案上的灯腰留了三行空位，先穿一行，再从相反的一面穿下一行。','拿起竹丝');next.focus()}
+  if(idx===1){find('figure img').src=splittingPhoto;table();show('lesson','一根竹丝从哪里来？','匠人将竹材剖成细篾。案上的灯腰留了三行空位，先穿一行，再从相反的一面穿下一行。','拿起竹丝');next.focus()}
   else{lamp.scale.setScalar(1);lamp.position.set(xs[2],rackY+3.55,z);show('hang','把福灯挂上灯架','按住灯耳，向上提到挂钩。');tip.focus()}
  }
  function projected(v){
@@ -263,7 +290,7 @@ export function bambooGame(dialog,scene,height,blocks,leave,reduced){
  }
  function hang(t){
   lift=clamp(t,0,1);lamp.position.y=rackY+3.55+lift*1.87;
-  if(lift>=.99){model.light();drag=null;show('lit',names[pattern]+' · 福灯亮了','光从竹丝间透出来，灯腰上还看得见你编的三道横丝。','再编一盏');next.focus()}
+  if(lift>=.99){onComplete(pattern);model.light();drag=null;show('lit',names[pattern]+' · 福灯亮了','光从竹丝间透出来，灯腰上还看得见你编的三道横丝。','再编一盏');next.focus()}
  }
  // Measure drag distances from the scene projection so the same gesture fits a narrow screen.
  tip.onpointerdown=e=>{
@@ -353,6 +380,7 @@ export function bambooGame(dialog,scene,height,blocks,leave,reduced){
   camera.updateProjectionMatrix();camera.updateMatrixWorld();lamp.updateMatrixWorld(true);updateTools();
   renderer.setRenderTarget(null);renderer.render(scene,camera);
  }
- table();return {open(){dialog.showModal();document.body.classList.add('weaving');reset();find('[data-weave]').focus()},get active(){return dialog.open},frame,
-  entry:[xs[0],z+4],inReach:(x,pz)=>pz>performanceCourt.south&&Math.hypot(x-xs[0],pz-z)<11};
+ if(typeof NINGCUN_TOUCH==='undefined')prepareLamp();
+ return {open(){prepareLamp();dialog.showModal();document.body.classList.add('weaving');reset();find('[data-weave]').focus()},get active(){return dialog.open},frame,
+  entry:[xs[0],z+4],inReach(x,pz){const distance=Math.hypot(x-xs[0],pz-z);if(distance<64)prepareLamp();return pz>performanceCourt.south&&distance<11}};
 }

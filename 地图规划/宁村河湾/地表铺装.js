@@ -31,12 +31,12 @@ function printOrchard(plans,image,x,z,w,h,skew){
   plan.drawImage(sheet,0,0,w,h);plan.restore();
  });
 }
-function printPlans(svg,dock,unit,horizon){
+function printPlans(svg,dock,unit,horizon,density){
  const plans=Array.from({length:3},()=>{
   const canvas=document.createElement('canvas');
-  canvas.width=2460;canvas.height=1022;
+  canvas.width=1230*density;canvas.height=511*density;
   const ink=canvas.getContext('2d',{alpha:false});
-  ink.scale(2,2);ink.translate(0,-114);ink.lineCap='round';ink.lineJoin='round';
+  ink.scale(density,density);ink.translate(0,-114);ink.lineCap='round';ink.lineJoin='round';
   return ink;
  });
  const black='#000',grass='#f00',stone='#0f0',rice='#00f',water='#f00';
@@ -55,7 +55,7 @@ function printPlans(svg,dock,unit,horizon){
  paint('#terrain path:nth-child(2)','#b8b18b',grass);
  // Extend the land/sea colours, then let the complete river path draw across the new southern land.
  for(const ink of plans){
-  ink.save();ink.setTransform(1,0,0,1,0,0);ink.drawImage(ink.canvas,0,901,2460,1,0,902,2460,120);ink.restore();
+  ink.save();ink.setTransform(1,0,0,1,0,0);ink.drawImage(ink.canvas,0,451*density-1,ink.canvas.width,1,0,451*density,ink.canvas.width,60*density);ink.restore();
  }
  ['#a0a281','#8a957b','#79896f'].forEach((c,i)=>paint('#terrain path:nth-child('+(i+3)+')',c));
  // Garden plots follow the last row of homes and leave gaps of meadow between clusters.
@@ -209,8 +209,8 @@ function lanePlan(svg){
  return new T.CanvasTexture(canvas);
 }
 
-export async function groundMaterial(renderer,geometry,svg,dock,unit,horizon){
- const [base,coverage,direction]=printPlans(svg,dock,unit,horizon);
+export async function groundMaterial(renderer,geometry,svg,dock,unit,horizon,density=2){
+ const [base,coverage,direction]=printPlans(svg,dock,unit,horizon,density);
  inkShoreDistance(direction);
  base.colorSpace=T.SRGBColorSpace;
  const loader=new T.TextureLoader(),aniso=renderer.capabilities.getMaxAnisotropy();

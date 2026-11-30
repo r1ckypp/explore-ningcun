@@ -5,7 +5,7 @@ import numpy as np
 
 OUT = Path(__file__).resolve().parents[1] / 'dist' / 'audio'
 SR = 32000
-BEAT = .625
+from fair_score import BEAT, events
 rng = np.random.default_rng(713)
 def instrument(kind, note, duration):
     freq = 440 * 2 ** ((note-69)/12)
@@ -36,45 +36,13 @@ def save(name, audio):
     channels=1 if audio.ndim==1 else 2
     subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(SR),'-ac',str(channels),'-i','pipe:0','-codec:a','libmp3lame','-b:a','112k',str(OUT/(name+'.mp3'))],input=audio.tobytes(),check=True)
 
-# Each tuple is a scale degree in D major pentatonic, timing in half-beats.
-phrases=[
- [(0,2),(2,1),(3,1),(4,3)],[(3,1),(2,1),(1,2),(0,3)],
- [(2,1),(3,1),(4,2),(5,2),(4,1)],[(3,3),(1,1),(2,3)],
- [(4,2),(5,1),(6,1),(5,2),(3,1)],[(4,1),(2,2),(1,1),(0,3)],
- [(1,2),(3,2),(2,1),(1,1),(0,1)],[(0,5)]]
-scale=[62,64,66,69,71,74,76]
 def score(name):
     bars=16; n=round(bars*4*BEAT*SR); out=np.zeros((n,2))
     def add(beat,kind,pitch,dur,amp,pan=0):
         s=instrument(kind,pitch,dur)*amp
         idx=(round(beat*BEAT*SR)+np.arange(len(s)))%n
         out[idx,0]+=s*np.sqrt((1-pan)/2);out[idx,1]+=s*np.sqrt((1+pan)/2)
-    for bar in range(bars):
-        start=bar*4; root=[50,45,47,50,43,45,45,50][bar%8]
-        phrase=phrases[(bar+{'street':0,'dragon':2,'theatre':4,'cloth':6,'cut':0,'river':1}[name])%8]
-        cursor=start
-        for j,(deg,length) in enumerate(phrase):
-            pitch=scale[deg];dur=length*BEAT/2
-            if name=='street':
-                kind='flute' if bar//4%2==0 else 'string'
-                add(cursor,kind,pitch+12*(kind=='flute'),dur*.89 if kind=='flute' else .9,.18 if kind=='flute' else .34,.22)
-            elif name=='river' and j==0:add(cursor,'flute',pitch+12,1.4,.13,.33)
-            elif name=='dragon':
-                if j%2==0:add(cursor,'string',pitch+12,.62,.32,.12)
-            elif name=='theatre':
-                add(cursor+.08,'string',pitch+(12 if bar%2==0 else 0),.68,.35,-.1)
-            elif name=='cloth' and j%2==0:add(cursor,'flute',pitch,.94*dur,.14,-.26)
-            elif name=='cut' and j!=1:add(cursor,'string',pitch+12,.98,.24,.28)
-            cursor+=length/2
-        for i,offset in enumerate([0,2.5] if name=='river' else [0,1.5,2.5]):
-            add(start+offset,'string',root+[0,7,12][i],1.20,.28 if name=='cloth' else .21,-.36)
-        if name in ('street','cut'):
-            for offset in ([1,3,3.5] if bar%4==3 else [1,3]): add(start+offset,'wood',76,.13,.12,.40)
-        if name in ('dragon','theatre'):
-            offsets=([0,.75,1,2,2.5,3.5] if bar%2 else [0,1.5,2,3]) if name=='dragon' else [0,2.5]
-            for offset in offsets:add(start+offset,'drum',43 if offset%2==0 else 50,.42,.45 if name=='dragon' else .21)
-            add(start+(0 if bar%2==0 else 3),'gong',53 if name=='dragon' else 64,1.5,.30,.25)
-            for offset in ([1,3] if name=='dragon' else [1.5]):add(start+offset,'cymbal' if name=='dragon' else 'wood',77,.43,.13,-.28)
+    for note in events(name):add(*note)
     out+=.11*np.roll(out[:,::-1],round(.093*SR),axis=0)+.065*np.roll(out,round(.177*SR),axis=0)
     out*=.15/np.sqrt((out**2).mean())
     save(name,np.tanh(out))

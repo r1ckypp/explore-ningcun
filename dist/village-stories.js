@@ -1,13 +1,13 @@
 // The first matching entry opens the conversation. Set prompt:false on repeat greetings.
 export const villagers=[
  {
-  id:'bearer',inParade:true,name:'龙队阿姐',location:'庙门旁',at:[-2.3,-2.65],height:1.35,art:'./villagers/lantern-bearer.svg',
+  id:'bearer',inParade:true,name:'龙队阿姐',location:'街口',at:[-2.3,-2.65],height:1.35,art:'./villagers/lantern-bearer.svg',
   entries:[{when:['dragon.finished','bearer.promise'],node:'report'},{when:['dragon.finished'],node:'after'},{when:['bearer.promise'],node:'waiting',prompt:false},{node:'hello'}],
   nodes:{
    hello:{line:'你看我比划半天，是不是以为我在量杆子？我量的是我跟前头那节该隔多远。',choices:[{say:'站错一点也看得出来？',to:'practice'},{say:'你们排了多久？',to:'spring'}]},
    spring:{line:'三月就开始凑人了。有天好不容易凑齐，光一个转弯就走了好几趟。走到最后，收杆了，脚还自己往那边拐。',choices:[{say:'那你怎么看练得好不好？',to:'practice'}]},
    practice:{line:'我举中间这节，只看得见前后两个人。等会儿你站街边，帮我看看，那个字好认吗？',choices:[{say:'好，等散了我来告诉你。',remember:'bearer.promise',to:'waiting'}]},
-   waiting:{gift:'ribbon',line:'那就说好了。我先去跟队。你在外头看，散了咱们还在这儿碰面。'},
+   waiting:{directions:true,gift:'ribbon',line:'那就说好了。我先去跟队。你在外头看，散了咱们还在这儿碰面。'},
    report:{line:'你回来啦！在外头看着怎么样？',choices:[{when:['dragon.missedTai'],say:'“太”那点儿，我找了第二眼。',to:'dot'},{say:'我们一眼能看见整个字，你在里面真看不见？',to:'inside'}]},
    after:{line:'刚才你也在街边吧？我就在中间举着呢。你从哪一笔先认出来的？',choices:[{say:'我先看见下面两笔分开了。',to:'inside'}]},
    dot:{gift:'ribbon',line:'那我下回排练，也要到你站的地方看一遍。平时大家总叫我再往左一点，我还嫌他们啰嗦。'},
