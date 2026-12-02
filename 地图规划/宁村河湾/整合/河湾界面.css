@@ -140,3 +140,14 @@ body.handcrafting> :not(#world):not(#handcraft-game){visibility:hidden}
 #map.return-view::before{content:'点此返回 ›';position:absolute;right:100%;top:50%;transform:translateY(-50%);padding:5px 8px;color:#fff4d5;background:#614828;border-radius:4px;white-space:nowrap;font-size:12px;cursor:pointer;animation:return-pulse 1.8s ease-in-out infinite}
 @keyframes return-pulse{50%{opacity:.65}}
 @media(prefers-reduced-motion:reduce){#map.return-view::before{animation:none}}
+
+#map.return-view.court-directions::before{content:'看好广场，点此返回 ›'}
+#place.lantern-time{outline:3px solid #ffcd68;box-shadow:0 0 16px #ffcc69}
+
+button.court-marker{pointer-events:auto}
+#street-discovery{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);max-width:84%;background:#503a26;color:#fff0ce;border:1px solid #e3c394}
+#house-story{inset:0;margin:auto;width:min(360px,88vw);height:fit-content;padding:20px;background:#fff0cf;color:#50361f;border:1px solid #ac8556;border-radius:6px}
+#house-story h2{font-size:20px;margin:0}#house-story p{line-height:1.65}
+
+#stage-story{position:fixed;inset:auto 0 12px;margin:0 auto;width:max-content;max-width:min(520px,90vw);padding:8px 14px;background:#fff0df;color:#50361f;border:1px solid #ac8556;border-radius:5px;text-align:center}
+#stage-story::backdrop{background:transparent}#stage-story p{margin:2px 0 8px;line-height:1.45}

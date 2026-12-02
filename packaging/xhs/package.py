@@ -94,7 +94,7 @@ body:not(.performing):not(.talking):not(.inspecting):not(.with-modal)>#hint{
 body.with-modal>#hint{display:none}
 .modal-shade{position:fixed;inset:0;background:transparent;pointer-events:auto}
 dialog[open]{position:fixed}
-#fair-menu,#about,#bag,#settings,#village-clock,.cut-reading,.puppet-reading{
+#fair-menu,#about,#bag,#settings,#reset-confirm,#village-clock,.cut-reading,.puppet-reading{
  inset:0;margin:auto;height:fit-content;box-sizing:border-box;
  max-width:calc(100 * var(--vw) - 24px);max-height:calc(100 * var(--vh) - 24px);
  overflow:auto;overscroll-behavior:contain

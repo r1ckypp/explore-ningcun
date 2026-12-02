@@ -136,7 +136,7 @@ export async function populate(T,scene,height,unit,blocks,svg,river,coast,markLo
   }
  }));
  const streetShops=[];
- let courtVisit,shopVisit,shopSight;
+ let courtVisit,shopVisit,shopSight,setCoatWind,banyanTip;
  const folds=[];
  function register(mesh,pose,stop,near){
   const anchor=mesh.position.clone();anchor.y+=mesh.scale.y*.65;
@@ -198,6 +198,7 @@ export async function populate(T,scene,height,unit,blocks,svg,river,coast,markLo
   if(kind==='巷门小宅'){
    markLot(x,z,yaw,3.68*scale,-1.14*scale,.99*scale);
    const house=courtyardHome(T,models.get(old).material.map.image);
+   setCoatWind=house.setCoatWind;
    const g=house.root;g.rotation.y=yaw;g.position.set(x,height(x,z),z);g.scale.setScalar(scale);scene.add(g);
    scenery.push(...g.children.filter(o=>o.isGroup));g.updateWorldMatrix(true,true);
    for(const [lx,lz,w,d] of house.blocks){
@@ -280,7 +281,7 @@ export async function populate(T,scene,height,unit,blocks,svg,river,coast,markLo
   }
   if(!shop)registerRig(rig,scale*(layout.front+.65));
  }
- placeTemple(scene,height,scenery,folds);
+ const stageDeck=placeTemple(scene,height,scenery,folds);
  const squareLighting=furnishSquare(scene,height,blocks,registerRig);
  const streetLighting=furnishMarketStreet(scene,height,blocks,main);
  // Clay pots sit against the ends of two shopfronts, clear of the counter and the lane mouth.
@@ -309,12 +310,12 @@ export async function populate(T,scene,height,unit,blocks,svg,river,coast,markLo
    const width=h*tree.geometry.parameters.width;
    treeBed(scene,x,height(x,z)+.09,z,rootFootprint(name,width,roots[name][0]),x);
   }
-  if(name==='桥头老榕')banyanEdging(scene,height,blocks);
+  if(name==='桥头老榕'){banyanTip=tree.getObjectByName('临水枝梢');banyanEdging(scene,height,blocks)}
   blocks.push([x,z,trunk*.047,trunk*.045]);shadow(x,z,h*.19,h*.09);
  }
  vergePlants(scene,height,allowed);
  foothillHamlets(models,scene,height,buildVillage,registerRig);
- return {scenery,seasonal,squareLighting,streetLighting,courtVisit,shopVisit,shopSight,streetShops,folds};
+ return {setCoatWind,banyanTip,stageDeck,scenery,seasonal,squareLighting,streetLighting,courtVisit,shopVisit,shopSight,streetShops,folds};
 }
 export function paintThresholds(ink,stones,unit){
  ink.fillStyle=stones;

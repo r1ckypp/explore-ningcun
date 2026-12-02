@@ -32,7 +32,7 @@ const osmanthusSprays=[
  ];
 const library=new Map();
 const leafStock=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
-function buildCrown(name,aspect){
+function buildCrown(name,aspect,windTip=false){
  const profile=profiles[name],willow=profile?.willow;
  const positions=[],colors=[];
  const olive=profile?[profile.ink[0],profile.ink[1]]:['#72733b','#878341','#92924b','#7b8746','#a19c51'];
@@ -77,6 +77,7 @@ function buildCrown(name,aspect){
   triangle(left,right,tip,'#76633d');triangle(left,tip,b,'#76633d');
  }
  for(const [i,[bx,by,x,y,z,scale]] of sprays.entries()){
+  if(name==='桥头老榕'&&(i===5)!==windTip)continue;
   twig([bx,by,0],[x,y,z],willow?1.5:2.2);
   const palette=z>40?light:olive;
   for(let j=0;j<(willow?8:5);j++){
@@ -104,5 +105,10 @@ export function addPaperCrown(tree,name){
  crown.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(right,up,right.clone().cross(up)));
  crown.position.copy(corner);crown.scale.setScalar(height);
  crown.castShadow=crown.receiveShadow=true;crown.userData.gardenTree=!!tree.userData.gardenTree;
+ if(name==='桥头老榕'){
+  const [bx,by,tx,ty]=profiles[name].sprays[5],x=bx*.01*aspect,y=-by*.01;
+  const tip=new T.Mesh(buildCrown(name,aspect,true).translate(-x,-y,0),leafStock);
+  tip.name='临水枝梢';tip.position.set(x,y,0);tip.receiveShadow=true;tip.userData.leafTip=[(tx-bx)*.01*aspect,(by-ty)*.01,31/420];crown.add(tip);
+ }
  tree.add(crown);
 }

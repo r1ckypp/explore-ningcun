@@ -20,11 +20,11 @@
     <input id="lens-strength" type="range" min="0" max="200" step="1" value="30">
     <div class="lens-scale" aria-hidden="true"><span>0%</span><span>100%</span><span>200%</span></div>
   </fieldset>
-  <fieldset><legend>建筑折纸</legend>
+  <fieldset><legend>场景折纸</legend>
     <div class="setting-line"><label for="fold-range">展开触发范围</label><output id="fold-range-value" for="fold-range">1.35 倍</output></div>
     <input id="fold-range" type="range" min="60" max="200" step="5" value="135">
     <div class="lens-scale" aria-hidden="true"><span>近 · 0.60 倍</span><span>远 · 2.00 倍</span></div>
-    <div class="setting-line"><label for="fold-limit">同时展开上限</label><output id="fold-limit-value" for="fold-limit">6 栋</output></div>
+    <div class="setting-line"><label for="fold-limit">建筑同时展开上限</label><output id="fold-limit-value" for="fold-limit">6 栋</output></div>
     <input id="fold-limit" type="range" min="1" max="12" step="1" value="6">
     <div class="lens-scale" aria-hidden="true"><span>1 栋</span><span>12 栋</span></div>
     <button type="button" id="replay-fold">在当前位置重看展开</button>
@@ -112,11 +112,14 @@
 <dialog id="conversation" aria-labelledby="speaker-name"><div class="speaker-art"><img alt=""></div><div class="conversation-body"><small></small><h2 id="speaker-name"></h2><p class="spoken" aria-live="polite"></p><p class="gift-notice" role="status" hidden></p><div class="replies"></div><button class="goodbye">告辞，回街上</button></div></dialog>
 <div id="hint">点地面走动 <span>·</span> 方向键 / WASD 漫游</div>
 <button id="enter-dye-yard" hidden>玩夹染见花</button>
+<button id="street-discovery" hidden></button>
+<dialog id="stage-story" aria-label="汤和庙二门戏台"><p aria-live="polite"></p><button data-close>回到院里</button></dialog>
+<dialog id="house-story" aria-labelledby="house-heading"><h2 id="house-heading">巷门旁的晾衣杆</h2><p></p><button data-close>回巷子里</button></dialog>
 <button id="join" hidden>看龙灯拼字</button>
 <section id="dragon-panel" aria-label="龙灯拼字" hidden>
   <div class="game-title"><small>庙前广场 · 龙灯会</small><h2>龙灯拼字</h2></div>
   <button id="quit">回街上</button>
   <div class="guess-tray"><small id="dragon-count"></small><strong id="dragon-message" role="status"></strong><div id="answers"></div></div>
-  <div id="celebration" hidden><figure><img src="./龙队合影.jpg" alt="宁村五支龙队拼出天下太平的现场合影"><figcaption>七月十五 · 庙前街<br><span id="photo-inscription"></span></figcaption></figure><details class="craft-note"><summary>看龙灯的美术出处</summary><p>队形取自宁村拼字龙灯。游戏为七节龙身另绘透空鳞纹，取意乐清龙船花。</p><a href="https://www.ihchina.cn/project_details/13929/" target="_blank" rel="noopener noreferrer">中国非遗网 · 乐清细纹刻纸</a></details><div><button id="replay">再看一场</button> <button id="return">回街上走走</button></div></div>
+  <div id="celebration" hidden><figure><img src="./龙队合影.jpg" alt="宁村五支龙队拼出天下太平的现场合影"><figcaption>七月十五 · 庙前街<br><span id="photo-inscription"></span></figcaption></figure><details class="craft-note"><summary>看龙灯的美术出处</summary><p>队形取自宁村拼字龙灯。游戏为七节龙身另绘透空鳞纹，取意乐清龙船花。</p><a href="https://www.ihchina.cn/project_details/13929/" target="_blank" rel="noopener noreferrer">中国非遗网 · 乐清细纹刻纸</a></details><div><button id="report-bearer" hidden>去街口找阿姐</button> <button id="replay">再看一场</button> <button id="return">回街上走走</button></div></div>
 </section>
 <div id="status" role="status">正在展开纸景…</div><!-- runtime --></body></html>

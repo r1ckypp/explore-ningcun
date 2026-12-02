@@ -170,7 +170,7 @@ export function carriedLantern(avatar){
  }
  return {equip,setDaylight(value){daylight=value;model?.light(1-value)}};
 }
-export function bambooGame(dialog,scene,height,blocks,leave,reduced,onComplete){
+export function bambooGame(dialog,scene,height,blocks,leave,reduced,onComplete,isDaytime){
  const find=s=>dialog.querySelector(s),floor=find('.bamboo-floor'),tip=find('.bamboo-tip'),guide=find('.bamboo-guide'),station=find('.bamboo-station');
  const exit=find('.bamboo-exit'),exitLabel=exit.textContent;
  const title=find('h3'),hint=find('[role=status]'),next=find('.bamboo-next');
@@ -203,7 +203,7 @@ export function bambooGame(dialog,scene,height,blocks,leave,reduced,onComplete){
  let finishTime=0;
  let phase,pattern,row,angle,pull,gate,lift,drag=null,walking=false,bend=0,half=8,pitch=.6,time=0;
  function show(stage,heading,message,action=''){
-  exit.textContent=stage==='lit'?'提灯回街上':exitLabel;
+  exit.textContent=stage==='lit'?'再编一盏':exitLabel;
   stick?.release();phase=stage;title.textContent=heading;hint.textContent=message;next.textContent=action;next.hidden=!action;
   find('.bamboo-samples').hidden=stage!=='pick';find('figure').hidden=find('.bamboo-dismiss').hidden=stage!=='lesson';
   tip.hidden=!['thread','tight','hang','seal'].includes(stage);guide.hidden=tip.hidden;station.hidden=!travelling();
@@ -231,7 +231,7 @@ export function bambooGame(dialog,scene,height,blocks,leave,reduced,onComplete){
   ctx.fillStyle='#ffe2a0';ctx.fillRect(0,0,c.width,c.height);lattice(ctx,0,0,c.width,c.height,key);
   b.onclick=()=>{pattern=key;model.reset(key);show('toBench',names[key]+' · 去编灯案',stick?'长按空地拖动去案前，也可以点工位牌。':'点地面、工位牌或用方向键走到案前。');floor.focus()};
  }
- next.onclick=()=>{if(phase==='lesson')beginRow();else if(phase==='sealed'){show('toRack','带福灯去灯架','走到右侧灯架，把福灯挂起来。');floor.focus()}else if(phase==='lit'){reset();find('[data-weave]').focus()}};
+ next.onclick=()=>{if(phase==='lesson')beginRow();else if(phase==='sealed'){show('toRack','带福灯去灯架','走到右侧灯架，把福灯挂起来。');floor.focus()}else if(phase==='lit')dialog.close()};
  const stick=typeof NINGCUN_TOUCH==='undefined'?null:NINGCUN_TOUCH.craftStick(floor,()=>travelling(),()=>{walking=false});
  function goalIndex(){return phase==='toRack'?2:1}
  function stepTo(x,pz){dest.set(clamp(x,xs[0]-2,xs[2]+2),0,clamp(pz,z+2.8,z+6.8));walking=true;floor.focus()}
@@ -290,7 +290,7 @@ export function bambooGame(dialog,scene,height,blocks,leave,reduced,onComplete){
  }
  function hang(t){
   lift=clamp(t,0,1);lamp.position.y=rackY+3.55+lift*1.87;
-  if(lift>=.99){onComplete(pattern);model.light();drag=null;show('lit',names[pattern]+' · 福灯亮了','光从竹丝间透出来，灯腰上还看得见你编的三道横丝。','再编一盏');next.focus()}
+  if(lift>=.99){onComplete(pattern);model.light();drag=null;show('lit',names[pattern]+' · 福灯亮了',isDaytime()?'摊主说：「入了夜，你编的这三道纹就透亮了。」':'灯腰上的三道竹纹透着光，提上它去街上走走吧。','提灯回街上');next.focus()}
  }
  // Measure drag distances from the scene projection so the same gesture fits a narrow screen.
  tip.onpointerdown=e=>{
@@ -349,8 +349,8 @@ export function bambooGame(dialog,scene,height,blocks,leave,reduced,onComplete){
  };
  window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>keys.clear());
  dialog.oncancel=e=>{if(phase==='lesson'){e.preventDefault();beginRow()}};
- find('.bamboo-exit').onclick=()=>dialog.close();
- dialog.onclose=()=>{drag=null;keys.clear();actor.visible=false;model.reset('open');table();document.body.classList.remove('weaving');leave()};
+ exit.onclick=()=>{if(phase==='lit'){reset();find('[data-weave]').focus()}else dialog.close()};
+ dialog.onclose=()=>{drag=null;keys.clear();actor.visible=false;model.reset('open');table();document.body.classList.remove('weaving');leave(phase==='lit')};
  function frame(renderer,dt){
   time+=dt;if(travelling())moveActor(dt);
   if(phase==='finish'){

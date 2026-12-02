@@ -22,21 +22,79 @@ function cropCutout(kind){
     outer?['#668458','#8ba16b']:['#9bb978','#bfca88']);
   }
  }else{
-  const ripe=kind==='稻穗',leaf=ripe?['#898e43','#a8a750']:['#638442','#91a654'];
-  for(let i=0;i<8;i++)blade([0,0,0],i*2.4,1.15+.23*(i%3),2.55+i%3*.28,.22,leaf,2.14+i%3*.34);
-  if(ripe)for(let i=0;i<3;i++){
-   const a=i*2.1,dx=Math.cos(a),dz=Math.sin(a),top=[dx*.54,3.35+i*.17,dz*.54];
-   blade([0,0,0],a,.54,top[1],.09,['#ac9c52','#bfb268']);
-   // Overlapping ochre diamonds give the bent ear its stepped paper silhouette.
-   for(let j=0;j<5;j++){
-    const r=j*.19,y=top[1]-.064*j*j;
-    blade([top[0]+dx*r,y,top[2]+dz*r],a,.49,.16,.18,['#dcba69','#c79b4b'],-.42);
+  const ripe=kind==='稻穗';
+  const leaf=ripe?['#84894a','#c6b65f']:['#55744a','#acb867'];
+  for(let i=0;i<6;i++){
+   const h=2.8+.32*(i%3);
+   blade([0,0,0],i*2.4,1.50+.22*(i%3),h,.37,leaf,h-.36*(i%2));
+  }
+  if(ripe)for(let i=0;i<2;i++){
+   const a=.48+i*2.8,dx=Math.cos(a),dz=Math.sin(a),top=3.7+i*.23;
+   const at=(r,w,y)=>[dx*r-dz*w,y,dz*r+dx*w];
+   blade([0,0,0],a,.46,top,.12,['#a79149','#d6bd72']);
+   // Each ear is one pleated strip. Its spine bends under the weight of the grains.
+   let left=at(.46,0,top),right=left,spine=left;
+   for(let j=1;j<=6;j++){
+    const t=j/6,r=.46+1.42*t,y=top-1.23*t*t;
+    const w=j===6?0:(j%2?.31:.19);
+    const nextLeft=at(r,w,y),nextRight=at(r,-w,y),nextSpine=at(r,0,y+w*.8);
+    if(j>1){face(left,spine,nextLeft,'#e0b357');face(spine,right,nextRight,'#ad7e38')}
+    if(w){face(nextLeft,spine,nextSpine,'#efd084');face(spine,nextRight,nextSpine,'#bd9047')}
+    left=nextLeft;right=nextRight;spine=nextSpine;
    }
   }
  }
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();return g;
+}
+
+// The lower edge stays on the soil. A single advancing fold front lifts the
+// printed rows from the player's side of the plot without rewriting instance buffers.
+function riceFold(corners,bounds){
+ const paper=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+ const progress={value:0},front={value:new T.Vector3()};
+ paper.onBeforeCompile=shader=>{
+  shader.uniforms.riceOpen=progress;shader.uniforms.riceFront=front;
+  shader.vertexShader='uniform float riceOpen; uniform vec3 riceFront;\n'+shader.vertexShader
+   .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+    vec2 crease=vec2(1.,0.);
+    if(riceOpen<1.){
+     float delay=distance(instanceMatrix[3].xz,riceFront.xy)*riceFront.z;
+     float lift=smoothstep(delay,delay+.46,riceOpen);
+     float angle=mix(.13,1.5707963,lift);
+     crease=vec2(sin(angle),cos(angle));
+     objectNormal.y=(objectNormal.y-crease.y*objectNormal.z)/crease.x;
+    }`)
+   .replace('#include <begin_vertex>',`#include <begin_vertex>
+    transformed.yz=vec2(position.y*crease.x,position.z+position.y*crease.y);`);
+ };
+ let elapsed=0,started=false;
+ function startNear(x,z,range){
+  // Use the actual sloping field edges, including an approach from the seawall.
+  if(x<bounds.x-range||x>bounds.x+bounds.width+range||
+     z<bounds.y-range||z>bounds.y+bounds.height+range)return;
+  let inside=true,best=Infinity;
+  for(let i=0;i<4;i++){
+   const [ax,az]=corners[i],[bx,bz]=corners[(i+1)%4];
+   const dx=bx-ax,dz=bz-az;
+   if(dx*(z-az)-dz*(x-ax)<0)inside=false;
+   const t=T.MathUtils.clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1);
+   best=Math.min(best,Math.hypot(x-ax-dx*t,z-az-dz*t));
+  }
+  if(!inside&&best>range)return;
+  const farthest=Math.max(...corners.map(([cx,cz])=>Math.hypot(x-cx,z-cz)));
+  front.value.set(x,z,.54/farthest);started=true;
+ }
+ return {
+  paper,
+  update(x,z,dt,full,range){
+   if(!full&&!started)startNear(x,z,range);
+   if(started&&!full)elapsed=Math.min(1,elapsed+dt/2.5);
+   progress.value=full?1:elapsed;
+  },
+  reset(){started=false;elapsed=0}
+ };
 }
 
 export function plantFields(scene,svg,height){
@@ -61,16 +119,19 @@ export function plantFields(scene,svg,height){
    }
   }
   if(!forms.has(kind))forms.set(kind,cropCutout(kind));
-  const mesh=new T.InstancedMesh(forms.get(kind),paper,plants.length);
+  const bounds=field.getBBox();
+  const fold=kind==='菜'?null:riceFold([[ax,az],[bx,bz],[cx,cz],[dx,dz]],bounds);
+  const mesh=new T.InstancedMesh(forms.get(kind),fold?.paper??paper,plants.length);
   mesh.name=kind+'田';mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
   plants.forEach((p,i)=>pose(mesh,i,p));mesh.computeBoundingSphere();
   mesh.boundingSphere.radius+=4;scene.add(mesh);
-  plots.push({mesh,plants,bounds:field.getBBox(),moving:false});
+  plots.push({mesh,plants,fold,bounds,moving:false});
  }
- return (x,z,dt,enabled)=>{
+ function update(x,z,dt,full,rangeScale){
   for(const plot of plots){
    const {bounds,plants,mesh}=plot,radius=13;
-   const near=enabled&&x>bounds.x-radius&&x<bounds.x+bounds.width+radius&&z>bounds.y-radius&&z<bounds.y+bounds.height+radius;
+   plot.fold?.update(x,z,dt,full,30*rangeScale);
+   const near=!full&&x>bounds.x-radius&&x<bounds.x+bounds.width+radius&&z>bounds.y-radius&&z<bounds.y+bounds.height+radius;
    if(!near&&!plot.moving)continue;
    let changed=false;plot.moving=false;
    for(let i=0;i<plants.length;i++){
@@ -84,5 +145,6 @@ export function plantFields(scene,svg,height){
    }
    if(changed)mesh.instanceMatrix.needsUpdate=true;
   }
- };
+ }
+ return {update,reset(){for(const plot of plots)plot.fold?.reset()}};
 }

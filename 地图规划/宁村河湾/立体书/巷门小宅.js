@@ -81,6 +81,17 @@ export function courtyardHome(T,art){
  wall(half,.30,1.28,.55,Math.PI/2);
  blocks.push([half,.30,.04,.64],[-half,.14,.045,.80]);
  wall(-half,.14,1.60,.55,-Math.PI/2);
+ const rail=leaf(-.91,front+.10,0);
+ for(const x of [-.65,.65])sheet(rail,x,.43,0,.038,.86,.04,'#816b55',null,'wood');
+ sheet(rail,0,.85,0,1.4,.035,.045,'#977957',null,'wood');
+ const coat=new T.Group();coat.position.set(0,.82,.025);rail.add(coat);
+ sheet(coat,0,-.14,0,.46,.28,.025,'#816c80',null,'wall');
+ for(const side of [-1,1]){
+  const sleeve=sheet(coat,side*.28,-.13,0,.16,.27,.025,'#816c80',null,'wall');sleeve.rotation.z=side*.38;
+ }
+ const hem=new T.Group();hem.position.y=-.28;coat.add(hem);
+ sheet(hem,0,-.13,0,.46,.26,.025,'#816c80',null,'wall');
+ sheet(hem,-.13,-.10,.020,.13,.10,.014,'#c4a57d',null,'wall');
  const pavers=['#c2b398','#b6a78c','#cdc0a4'];
  for(let row=0;row<5;row++)for(let col=0;col<9;col++){
   sheet(root,-half+(col+.5)*2*half/9,.009,-.19+row*.25,2*half/9-.008,.018,.243,pavers[(col+row*2)%3],null,'stone');
@@ -99,5 +110,5 @@ export function courtyardHome(T,art){
  }
  const tones={wood:'#ae826a',wall:'#9786ac',roof:'#b99a56',stone:'#a7a48c'};
  function structural(on){for(const [m,c,map,role] of inks){m.map=on?null:map;if(on)m.color.set(tones[role]);else m.color.copy(c);m.needsUpdate=true}}
- pose(1);return {root,pose,structural,blocks,opening,front};
+ pose(1);return {root,pose,structural,blocks,opening,front,setCoatWind(gust,flutter){coat.rotation.x=-.12*gust;coat.rotation.z=flutter;hem.rotation.x=-.33*gust}};
 }

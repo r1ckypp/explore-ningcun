@@ -156,8 +156,8 @@ function gate(z,w,h,run,outer,back=false){
   box(wall,outer?ivory:'#755141',0,h*.47,0,w*.075,h*.94,run*1.55);
   box(wall,stone,0,13,0,w*.079,26,run*1.56);
   box(frame,'#ada497',s*w*.316,13,-run*.6,w*.24,26,run*1.6);
-  if(outer||s>0)box(frame,timber,s*w*.315,h*.40,-run*1.42,w*.25,h*.78,7);
-  if(outer||s>0)for(let i=0;i<5;i++)box(frame,ebony,s*w*.315+(i-2)*w*.045,h*.40,-run*1.42+4,1.4,h*.78,1.7);
+  if(outer||(!installed&&s>0))box(frame,timber,s*w*.315,h*.40,-run*1.42,w*.25,h*.78,7);
+  if(outer||(!installed&&s>0))for(let i=0;i<5;i++)box(frame,ebony,s*w*.315+(i-2)*w*.045,h*.40,-run*1.42+4,1.4,h*.78,1.7);
  }
  const sign=group(frame,0,h-(outer?23:4),13);crease(sign,'x',-1.45,.48,.83);
  const sw=outer?39:118,sh=outer?72:25;
@@ -246,9 +246,15 @@ const lacquerTone='#874438';
 function building(z,h,width,depth,stage=false){
  const shell=group(scene,0,2,z);crease(shell,'x',-1.54,.09,.54);
  const rise=stage?52:28;
- platform(shell,width,depth,rise);
+ if(stage&&installed){
+  for(const side of [-1,1]){
+   const wing=group(shell,side*151,0,0);platform(wing,143,depth,rise);
+  }
+ }else platform(shell,width,depth,rise);
  for(const s of [-1,1])box(shell,ivory,s*width*.49,(h+rise)/2,0,12,h-rise,depth);
- if(stage)box(shell,backWallTone,0,h/2,-depth*.49,width,h,10);
+ if(stage&&installed){
+  for(const side of [-1,1])box(shell,backWallTone,side*151,h/2,-depth*.49,143,h,10);
+ }else if(stage)box(shell,backWallTone,0,h/2,-depth*.49,width,h,10);
  else{
   // A side passage continues from the shrine to the next court.
   const door=175,half=28,z=-depth*.49;
@@ -326,7 +332,25 @@ for(let i=0;i<5;i++){
  rim.position.set(0,218+i*6,0);rim.rotation.x=Math.PI/2;stage.add(rim);
 }
 for(const s of [-1,1]){box(stage,lacquerTone,s*179,116,24,12,134,8);lantern(stage,s*149,207,95,13)}
-for(let j=0;j<10;j++)box(stage,'#ac8461',0,55,(j-4.5)*25,424,4,24);
+const boards=[],player=group(stage,0,57,18);
+const stageDeck=(progress,bow=0)=>{
+ for(const [i,hinge] of boards.entries()){
+  const t=T.MathUtils.smoothstep(progress,i*.22,i*.22+.56);
+  hinge.rotation.z=(1-t)*Math.PI*.5;
+ }
+ player.visible=progress>=1;player.rotation.x=bow*.38;
+};
+if(installed){
+ for(let i=0;i<3;i++){
+  const hinge=group(stage,-80,55,(i-1)*95);boards.push(hinge);
+  for(let j=-1;j<=1;j++)box(hinge,'#b68a5d',80,0,j*31,160,5,30);
+ }
+ part(player,new T.ConeGeometry(15,47,8),lacquerTone,0,24,0,1,1,.65);
+ for(const side of [-1,1])rod(player,lacquerTone,[side*8,38,0],[side*3,28,12],4);
+ gem(player,'#d6b18d',0,56,0,16,19,14);box(player,ebony,0,67,0,24,6,15);
+ stageDeck(0);
+}else player.visible=false;
+if(!installed)for(let j=0;j<10;j++)box(stage,'#ac8461',0,55,(j-4.5)*25,424,4,24);
 function gallery(side,start,end){
  const length=start-end,root=group(scene,side*344,2,(start+end)/2);
  root.rotation.y=-side*Math.PI/2;const g=group(root,0,0,0);crease(g,'x',-1.48,.19,.67);
@@ -398,7 +422,8 @@ for(const side of [-1,1])for(let i=0;i<4;i++){
  m.rotation.y=-side*Math.PI/2;const print=group(m,0,0,0);crease(print,'x',1.5,.38,.79);
  painted(print,108,60,0,0,0,p=>seascape(p,i+(side+1)*2));
 }
-painted(stage,315,112,0,132,-140,p=>seascape(p,2));
+if(installed){for(const side of [-1,1])painted(stage,125,98,side*150,136,-140,p=>seascape(p,2))}
+else painted(stage,315,112,0,132,-140,p=>seascape(p,2));
 for(const s of [-1,1]){
  sheet(stage,[[s*199,213,103],[s*110,213,103],[s*190,143,104]],lacquerTone);
  for(let j=0;j<3;j++)rod(stage,gold,[s*(193-j*12),211,105],[s*(189-j),154+j*5,106],1.2);
@@ -458,7 +483,7 @@ function batch(parent){
  }
 }
 scene.updateMatrixWorld(true);
-if(inspectGeometry)scene.traverse(m=>{if(m.isMesh)inspectGeometry(m)});
+if(inspectGeometry)scene.traverse(m=>{if(m.isMesh&&!boards.includes(m.parent)&&m.parent!==player)inspectGeometry(m)});
 batch(scene);
-return {root:scene,roofs,joints};
+return {root:scene,roofs,joints,stageDeck};
 }

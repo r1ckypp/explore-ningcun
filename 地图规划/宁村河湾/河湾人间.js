@@ -1,10 +1,11 @@
 import * as T from '../../dist/three.module.js';
-import {person,spectator,dragon,updateDragon} from '../../dist/life.js';
+import {spectator,dragon,updateDragon} from '../../dist/life.js';
 
 import {courtCenter} from './庙前石坪.js';
+import {workingNeighbours} from './街坊营生.js';
 import {streetWalkers} from './街上行人.js';
 
-export function villageLife(scene,height,unit,canWalk,blocks,road){
+export function villageLife(scene,height,unit,canWalk,blocks,road,southRiver){
  const streetPeople=new T.Group();scene.add(streetPeople);
  const festival=new T.Group();streetPeople.add(festival);
  const reserved=[],watchers=[];
@@ -38,12 +39,7 @@ export function villageLife(scene,height,unit,canWalk,blocks,road){
  // Customers stand off-centre on the shop aprons. The main street and the doors remain clear.
  for(const [x,z,id,yaw] of [[280,448,18,.52],[365,443,7,.60],[398,440,20,.40],[530,430,10,.52],
   [391,461,14,-.54],[675,443,17,-.3]])neighbours(x,z,spectator(id),yaw,unit*.9);
- const porter=person('local',6);
- const crate=new T.Mesh(new T.BoxGeometry(.44,.26,.27),new T.MeshLambertMaterial({color:'#ae8655'}));
- crate.position.set(.035,.40,.12);porter.add(crate);
- neighbours(798,425,porter,-.33);
- neighbours(801,450,person('local',10),.50);
- neighbours(779,419,person('local',14),-.30,unit*.95);
+ const households=workingNeighbours(streetPeople,height,southRiver);
  const occupied=(x,z)=>reserved.some(([cx,cz,r])=>(cx-x)**2+(cz-z)**2<(r+.65)**2);
  const walk=streetWalkers(road,(id,p)=>place(streetPeople,spectator((id*7+3)%24),p.x,p.z,unit*.9,0),
   height,(x,z)=>canWalk(x,z)&&!occupied(x,z));
@@ -64,8 +60,9 @@ export function villageLife(scene,height,unit,canWalk,blocks,road){
    return paths;
   },
   setFair(on,x,z){requested=on;festival.visible=on&&!occupied(x,z)},
-  blocked(x,z){return festival.visible&&occupied(x,z)},
-  update(dt,x,z,reduced){
+  blocked(x,z){return (festival.visible&&occupied(x,z))||households.blocked(x,z)},
+  update(dt,x,z,reduced,minutes){
+   households.update(dt,minutes,reduced,x,z);
    walk(dt,reduced);
    if(requested&&!festival.visible&&!occupied(x,z))festival.visible=true;
    if(festival.visible&&!reduced){time+=dt;updateDragon(team,time)}

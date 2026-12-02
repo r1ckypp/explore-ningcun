@@ -1,5 +1,6 @@
 import {shopIllumination} from './灯彩与杆线.js';
 import {horizonShader} from './山海远景合成.js';
+import {streetBreeze} from './街风.js';
 import {bridgeWildlife} from './桥畔水鸟.js';
 import {riverReflection} from './纸景水面.js';
 import {oppositeBank} from './南河对岸.js';
@@ -9,7 +10,7 @@ import {buildHome} from './立体书/河岸民居.js';
 import {villagePlay} from './整合/游村.js';
 import {foldDirector} from './立体书/街区折页.js';
 import {villageLife} from './河湾人间.js';
-import {templeRise,templeMargin,templeBlocked,inTempleLot,templeX,gateZ,templeScale} from './汤和庙院.js';
+import {templeRise,templeMargin,templeBlocked,inTempleLot,templeX,gateZ,templeScale,stageZ} from './汤和庙院.js';
 import horizonUrl from './远景素材/山海远景.webp';
 import {landscapeGeometry} from './山脚远村.js';
 import {plantFields} from './纸田作物.js';
@@ -203,12 +204,13 @@ async function start(){
  const terrain=new T.Mesh(ground,await groundMaterial(renderer,ground,svg,dock,unit,horizon.image,mobileControls?1:2));
  const updateWater=riverReflection(renderer,scene,camera,terrain);
  terrain.receiveShadow=true;scene.add(terrain,ridges.build(height,river,blocks));
- const updateCrops=plantFields(scene,svg,height);
+ const crops=plantFields(scene,svg,height);
  furnishDike(scene,svg.querySelector('#seawall path'),coast,height,onDock,blocks);
  tidalFlats(scene,svg,coast);
  placeBoats(scene);
  const stairs=equipQuay(scene,blocks,terrain.material,quayElevation);
- const {scenery,seasonal,squareLighting,streetLighting,courtVisit,shopVisit,shopSight,streetShops,folds}=await populate(T,scene,height,unit,blocks,svg,river,coast,terrain.material.userData.markLot);
+ const {setCoatWind,banyanTip,stageDeck,scenery,seasonal,squareLighting,streetLighting,courtVisit,shopVisit,shopSight,streetShops,folds}=await populate(T,scene,height,unit,blocks,svg,river,coast,terrain.material.userData.markLot);
+ const breeze=streetBreeze(scene,river,setCoatWind,banyanTip);
  stairs.push(...buildEmbankment(scene,southRiver));
  await oppositeBank(scene,southRiver);
  // Separate rows at real passages. Within a row the occupied strips meet at the party walls.
@@ -256,7 +258,7 @@ async function start(){
   }
  }
  const route=svg.querySelector('#street-network path');
- life=villageLife(scene,height,unit,canWalk,blocks,route);
+ life=villageLife(scene,height,unit,canWalk,blocks,route,southRiver);
  let squareDaylight=1;
  for(const object of seasonal)object.visible=true;
  const updateVisibility=characterVisibility(scenery,unit);
@@ -282,12 +284,21 @@ async function start(){
  }
  const foldRange=foldSetting('fold-range','ningcun.foldRange',v=>(v/100).toFixed(2)+' 倍');
  const foldLimit=foldSetting('fold-limit','ningcun.foldLimit',v=>v+' 栋');
- $('replay-fold').onclick=()=>{folding.reset();$('settings').close()};
+ $('replay-fold').onclick=()=>{folding.reset();crops.reset();$('settings').close()};
 
  let shopPause=0;
- const keys=new Set();function reset(){cameraPitch=42;x=villageLook?340:daylightStudy?352:340;z=villageLook?468:daylightStudy?457:454;shopPause=0;folding.reset();focus.set(x,height(x,z),z-1.85*unit);distance=27.5*unit;travelling=false;goals=[];overview=false;dist=0;keys.clear();refresh()}
+ const keys=new Set();function reset(){cameraPitch=42;x=villageLook?340:daylightStudy?352:340;z=villageLook?468:daylightStudy?457:454;shopPause=0;folding.reset();crops.reset();focus.set(x,height(x,z),z-1.85*unit);distance=27.5*unit;travelling=false;goals=[];overview=false;dist=0;keys.clear();refresh()}
  function refresh(){resize();$('map').textContent=overview?'回到人物':'全图';$('map').classList.toggle('return-view',overview)}
  reset();$('reset').onclick=reset;$('map').onclick=()=>{overview=!overview;refresh();if(overview)game.startMapGuide()};
+ function goTo(point,via=[]){
+   const route=[];let from=[x,z];
+   for(const to of [...via,point]){
+    const leg=walkingPath(from,to);
+    if(!leg.length){goals=[];return false}
+    route.push(...leg);from=to;
+   }
+   goals=route;return true;
+  }
  const visit=document.createElement('button');visit.textContent='去小宅巷口';visit.id='visit-court';$('reset').after(visit);
  visit.onclick=()=>{
   overview=false;
@@ -314,7 +325,19 @@ async function start(){
   overview=false;goals=walkingPath([x,z],[309,423]);refresh();
  };
  const templeWalk=document.createElement('button');templeWalk.id='visit-temple-front';templeWalk.textContent='走到汤和庙前';tour.after(templeWalk);
- templeWalk.onclick=()=>{overview=false;goals=walkingPath([x,z],[templeX,gateZ+26]);refresh()};
+ templeWalk.onclick=()=>{
+  overview=false;
+  const front=[templeX,gateZ+26],via=[];
+  if(inTempleLot(x,z)&&z<gateZ+6){
+   const side=templeX+(x>templeX?13:-13);
+   if(z<stageZ+8&&z>stageZ-24){
+    via.push([side,z],[side,stageZ+12],[templeX,stageZ+12]);
+   }
+   via.push([templeX,gateZ+7],[side,gateZ+13],[side,front[1]]);
+  }
+  if(!goTo(front,via)&&via.length)goTo(front);
+  refresh();
+ };
  for(const key of ['cut','theatre'])$('visit-'+key).onclick=()=>{overview=false;goals=walkingPath([x,z],game.handcraft.entries[key]);refresh()};
  $('visit-bamboo').onclick=()=>{overview=false;goals=walkingPath([x,z],game.bamboo.entry);refresh()};
  const bankButton=document.createElement('button');bankButton.id='visit-bank';bankButton.textContent='逛南河岸';tour.after(bankButton);
@@ -329,11 +352,11 @@ async function start(){
  const updateShopLights=shopIllumination(scene,terrain);
  const updatePaperShadow=await mountPaperShop(shopSight.root,renderer,rig?.key??sun,unit,villageLook?scene.children:streetStudy?streetShops:[]);
  let releaseStick=()=>{};
- const game=await villagePlay({audioOutput,scene,sky,sun,fill:fillLight,life,avatar,reduced,height,blocks,
+ const game=await villagePlay({stageDeck,courtVisit,audioOutput,scene,sky,sun,fill:fillLight,life,avatar,reduced,height,blocks,
   stop(){releaseStick();goals=[];keys.clear();joyX=joyY=0;overview=false;refresh()},
   onLight(daylight){squareDaylight=daylight;squareLighting(daylight,true);streetLighting(daylight);post.uniforms.daylight.value=daylight;renderer.shadowMap.needsUpdate=true},
-  showMap(replay=false){overview=true;refresh();game.startMapGuide(replay)},
-  goTo(point){goals=walkingPath([x,z],point);return goals.length>0}
+  showMap(replay=false,directions=false){overview=true;refresh();if(!directions)game.startMapGuide(replay)},
+  goTo
  });
 
  $('status').textContent='';
@@ -396,8 +419,8 @@ async function start(){
   if(step>.001)travelling=true;else if((dx||dz)&&dt>0)goals=[];
   dist+=step*.25;phase+=dt*11;
   const y=height(x,z),walking=step>.001&&!reduced;
-  updateCrops(x,z,dt,!reduced&&!overview&&!game.view);
-  if(!game.view)life.update(dt,x,z,reduced);
+  crops.update(x,z,dt,reduced||overview||!!game.view,foldRange.valueAsNumber/100);
+  if(!game.view)life.update(dt,x,z,reduced,game.minutes);
   avatar.position.set(x,y+(walking?Math.abs(Math.sin(phase))*.4:0),z);
   avatar.rotation.z=walking?Math.sin(phase)*.04:0;shade.position.set(x+.65,y+.14,z+.35);
   const exhibit=game.view;
@@ -414,7 +437,7 @@ async function start(){
   if(exhibit)cameraPitch=exhibit.pitch;else cameraPitch+=(targetPitch-cameraPitch)*blend;
   post.uniforms.scenicSlope.value+=((overview&&!exhibit?0.42:0)-post.uniforms.scenicSlope.value)*blend;
   const pitch=cameraPitch*Math.PI/180;
-  camera.position.set(focus.x+(exhibit?0:.10)*distance,focus.y+distance*Math.sin(pitch),focus.z+distance*Math.cos(pitch));camera.lookAt(focus);
+  camera.position.set(focus.x+(exhibit?0:.10)*distance,focus.y+distance*Math.sin(pitch),focus.z+(exhibit?.fromNorth?-1:1)*distance*Math.cos(pitch));camera.lookAt(focus);
   camera.layers.set(exhibit?.craft?1:0);
   if(exhibit?.craft)camera.layers.enable(exhibit.layer);
   const near=exhibit?.craft?Math.max(1,distance-10):.15*unit;
@@ -469,7 +492,8 @@ async function start(){
   updatePaperShadow();
   updateVisibility(camera,avatar,overview,dt,Math.hypot(x-shopVisit[0],z-shopVisit[1])<32 && z>=shopVisit[1]-5?shopSight:null);
   $('place-name').textContent=z>516&&x<580?'南河岸民居':Math.hypot(x-courtVisit[0],z-courtVisit[1])<8?'小宅巷口':landingHeight(x,z)!==null?'码头石阶':onDock(x,z)&&x>768?'码头':Math.abs(coast(z)-x)<36?'海塘':bridge(x,z)?'城河桥':x>river(z)?'堤内田路':inTempleLot(x,z)?'汤和庙院':x>366?'庙前街':'十字街一带';
-  shade.visible=avatar.visible;game.update(dt,now,camera,x,z,overview,step,true);
+  shade.visible=avatar.visible;const busy=game.update(dt,now,camera,x,z,overview,step,true);
+  breeze(dt,travelling&&!busy&&!reduced,game.minutes,focus.x,focus.z,overview);
   const reach=distance*Math.max(1,camera.aspect)*.34;
   const seeWater=overview||Math.abs(focus.x-river(focus.z))<reach+22||Math.abs(focus.z-southRiver(focus.x))<reach+12||focus.x>river(focus.z);
   updateWildlife(reduced?0:now*.001,overview||Math.hypot(focus.x-610,focus.z-437)<reach+68);

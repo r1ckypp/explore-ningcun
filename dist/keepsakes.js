@@ -27,6 +27,10 @@ export function keepsakeBag(memory,onOpen,onClose,asset=path=>path){
  function showItem(id){
   const item=items[id];detail.hidden=false;detail.querySelector('img').src=itemImage(id);
   detail.querySelector('h3').textContent=item.name;detail.querySelector('small').textContent=id==='photo'?item.giver:item.giver+' 赠';detail.querySelector('p').textContent=id==='photo'?photoStory():item.story;
+  if(id==='ribbon'&&memory.matches(['bearer.promise'])){
+   const errand=memory.matches(['dialogue.read.bearer.report'])?'已经把认出的字告诉街口的阿姐了。':memory.matches(['dragon.finished'])?'散场了，回十字街口把认出的字告诉阿姐。':'去汤和庙前广场，点「看龙灯拼字」，替阿姐认一认龙队摆的字。';
+   detail.querySelector('p').textContent=errand+' '+item.story;
+  }
   detail.querySelector('h3').focus();shelf.hidden=true;
  }
  function list(){

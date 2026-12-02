@@ -26,7 +26,7 @@ export function villageDialogue(dialog,memory,onClose,giveItem,onDirections){
   }
   if(!options.childElementCount)memory.remember(readFlag(speaker,entry));
   if(node.directions&&onDirections){
-   const button=document.createElement('button');button.textContent='指指庙前广场';
+   const button=document.createElement('button');button.textContent='在全图上指给我看';
    button.onclick=()=>{dialog.close();onDirections()};options.append(button);
   }
   (options.firstElementChild??dialog.querySelector('.goodbye')).focus();

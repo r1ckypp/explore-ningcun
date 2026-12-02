@@ -92,7 +92,7 @@ export function dragonFair(scene,onEnter,onExit,reduced,onStoryEvent=()=>{},onCu
  function finish(){
   onCue('done');onStoryEvent('dragon.finished');phase='done';answer.replaceChildren();message.textContent='天下太平 · 合影已收入背包';photo.hidden=false;
   try{const key='ningcun-fair-stamps-v2',saved=JSON.parse(localStorage.getItem(key)||'[]');const stamps=new Set(Array.isArray(saved)?saved:[]);stamps.add(0);localStorage.setItem(key,JSON.stringify([...stamps]))}catch{}
-  id('replay').focus();
+  const report=id('report-bearer');(report&&!report.hidden?report:id('replay')).focus();
  }
  function ask(){
   onCue('formed');phase='guess';message.textContent='看龙队的阵形，拼的是哪个字？';
@@ -111,7 +111,7 @@ export function dragonFair(scene,onEnter,onExit,reduced,onStoryEvent=()=>{},onCu
  }
  entry.onclick=open;id('quit').onclick=close;id('return').onclick=close;id('replay').onclick=()=>begin(0);
  addEventListener('keydown',e=>{if(e.key==='Escape'&&phase!=='idle'){e.preventDefault();close()}});
- return {get active(){return phase!=='idle'},open,origin,update(now){
+ return {get active(){return phase!=='idle'},open,close,origin,update(now){
   if(phase!=='dance')return;
   const u=T.MathUtils.clamp((now-started)/(reduced?140:round?6400:4400),0,1);
   pose(u);

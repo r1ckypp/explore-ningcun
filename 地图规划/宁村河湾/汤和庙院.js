@@ -18,12 +18,15 @@ function sample(grid,x,z){
  if(!inTempleLot(x,z))return 0;
  return grid[row((z-gateZ)/templeScale)*columns+col((x-templeX)/templeScale)]||0;
 }
-export const templeBlocked=(x,z)=>Boolean(sample(solid,x,z));
+export const stageZ=gateZ-1085*templeScale;
+let deckClosed=false;
+export const onStagePassage=(x,z)=>Math.abs(x-templeX)<80*templeScale+.48&&Math.abs(z-stageZ)<145*templeScale+.48;
+export const templeBlocked=(x,z)=>Boolean(sample(solid,x,z))||(deckClosed&&onStagePassage(x,z));
 export const templeRise=(x,z)=>inTempleLot(x,z)?sample(floor,x,z)*templeScale+.085:0;
 
 export function placeTemple(scene,height,scenery,folds){
  const box=new T.Box3();
- const {root,joints,roofs}=buildTemple(true,mesh=>{
+ const {root,joints,roofs,stageDeck}=buildTemple(true,mesh=>{
   if(mesh.parent.userData.templePillar||mesh.userData.gardenTree)return;
   if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
   box.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld);
@@ -53,4 +56,5 @@ export function placeTemple(scene,height,scenery,folds){
    anticipate:(x,z)=>Math.abs(x-templeX)<half+2 && z<=south+14 && z>=north,
    pose(progress){for(const move of joint.moves)move.apply(progress)}});
  }
+ return (progress,bow)=>{deckClosed=progress>0;stageDeck(progress,bow)};
 }

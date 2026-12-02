@@ -13,7 +13,8 @@ export function mapGuide(memory){
  let index=0;
  function place(){
   if(!guide.open)return;
-  const rect=document.querySelector(steps[index][0]).getBoundingClientRect();
+  const target=document.querySelector(steps[index][0]);
+  const rect=typeof NINGCUN_TOUCH==='undefined'?target.getBoundingClientRect():NINGCUN_TOUCH.rect(target);
   Object.assign(windowBox.style,{left:rect.left-3+'px',top:rect.top-3+'px',width:rect.width+6+'px',height:rect.height+6+'px'});
   const left=Math.max(12,Math.min(rect.right-card.offsetWidth,guide.clientWidth-card.offsetWidth-12));
   const below=rect.bottom+12;
@@ -30,6 +31,6 @@ export function mapGuide(memory){
  next.onclick=()=>{if(index===steps.length-1)guide.close();else{index++;show()}};
  guide.querySelector('#guide-skip').onclick=()=>guide.close();
  guide.onclose=()=>{memory.remember('guide.map.seen');document.getElementById('map').focus()};
- window.addEventListener('resize',place);
+ window.addEventListener(typeof NINGCUN_TOUCH==='undefined'?'resize':'village-layout',place);
  return (replay=false)=>{if(!guide.open&&(replay||!memory.matches(['guide.map.seen']))){index=0;guide.showModal();show();next.focus()}};
 }

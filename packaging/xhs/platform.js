@@ -19,6 +19,7 @@ const town = (() => {
     Object.assign(body.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px',
       transform:(turned?'translateX('+frameWidth+'px) rotate(90deg) ':'')+'scale('+scale+')'});
     body.style.setProperty('--vw',width/100+'px');body.style.setProperty('--vh',height/100+'px');
+    window.dispatchEvent(new Event('village-layout'));
   }
   function resize(){
     const id=++revision;info=null;layout();
@@ -92,17 +93,69 @@ const town = (() => {
   }
   document.addEventListener('click',e=>{if(e.target.closest('a[href]'))e.preventDefault()},true);
   const values=new Map(),storageKey='ningcun.preferences';let writes=Promise.resolve();
-  const storage={getItem:key=>values.has(key)?values.get(key):null,setItem(key,value){
-    values.set(key,String(value));
-    if(mini && mini.setStorage){const data=JSON.stringify(Array.from(values));writes=writes.then(()=>mini.setStorage({key:storageKey,data})).catch(()=>{})}
-  }};
+  const platformStore=mini && typeof mini.getStorage==='function' && typeof mini.setStorage==='function';
+  function queueSave(remove=[]){
+    const write=writes.then(async()=>{
+      const next=new Map(values);
+      for(const key of remove)next.delete(key);
+      if(!platformStore)throw new Error('Platform storage unavailable');
+      const result=await mini.setStorage({key:storageKey,data:JSON.stringify(Array.from(next))});
+      if(!result||result.errMsg!=='setStorage:ok')throw new Error('Save not confirmed');
+      for(const key of remove)values.delete(key);
+    });
+    writes=write.catch(()=>{});
+    return write;
+  }
+  const storage={
+    getItem:key=>values.has(key)?values.get(key):null,
+    setItem(key,value){values.set(key,String(value));if(platformStore)queueSave()},
+    removeItems(keys){return queueSave(keys)}
+  };
+  async function readProgress(){
+    let saved;
+    try{saved=await mini.getStorage({key:storageKey})}
+    catch(error){
+      // Some bridge versions reject reads of a missing key.
+      if(typeof mini.getStorageInfo==='function'){
+        const info=await mini.getStorageInfo();
+        if(info && info.errMsg==='getStorageInfo:ok' && Array.isArray(info.keys) && !info.keys.includes(storageKey))return [];
+      }
+      throw error;
+    }
+    if(!saved||(saved.errMsg && saved.errMsg!=='getStorage:ok'))throw new Error('Read not confirmed');
+    if(saved.data===null||saved.data==='')return [];
+    const entries=JSON.parse(saved.data);
+    if(!Array.isArray(entries)||!entries.every(entry=>Array.isArray(entry)&&entry.length===2&&entry.every(v=>typeof v==='string'))){
+      throw new Error('Invalid village save');
+    }
+    return entries;
+  }
+  let loadAttempt=0,started=false;
   async function start(){
+    if(started)return;
     document.getElementById('fold-range').defaultValue='85';
     document.getElementById('fold-limit').defaultValue='4';
-    if(mini && mini.getStorage)try{
-      const saved=await Promise.race([mini.getStorage({key:storageKey}),new Promise(resolve=>setTimeout(resolve,1000))]);
-      if(saved && saved.data)for(const [key,value] of JSON.parse(saved.data))values.set(key,value);
-    }catch{}
+    const status=document.getElementById('status');
+    if(platformStore){
+      const attempt=++loadAttempt;
+      function offerRetry(message){
+        if(attempt!==loadAttempt||started)return;
+        const button=document.createElement('button');
+        button.type='button';button.textContent='重新读取';button.onclick=start;
+        status.textContent=message+' ';status.appendChild(button);
+      }
+      status.textContent='正在读取游村进度…';
+      const slow=setTimeout(()=>offerRetry('还在读取游村进度…'),5000);
+      try{
+        const entries=await readProgress();
+        if(attempt!==loadAttempt)return;
+        for(const [key,value] of entries)values.set(key,value);
+      }catch{
+        offerRetry('未能读取游村进度。');
+        return;
+      }finally{clearTimeout(slow)}
+    }
+    started=true;status.textContent='正在展开纸景…';
     const script=document.createElement('script');script.src='./game.js';body.appendChild(script);
   }
   window.addEventListener('resize',resize);resize();
